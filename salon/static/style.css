@@ -39,49 +39,75 @@ button, input {
     font-weight: 400;
 }
 
-/* примерка шрифтов */
-.preview {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
+
+/* формы авторизации */
+.auth,
+.error-page {
+    max-width: 440px;
+    margin: 60px auto;
+    padding: 32px;
+    background: var(--cream);
+}
+
+.auth .logo,
+.error-page .logo {
+    display: block;
+    font-size: 64px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--burgundy);
+}
+
+.auth h1,
+.error-page h1 {
     text-align: center;
 }
 
-.preview .logo {
-    font-size: clamp(120px, 17vw, 240px);
-    line-height: 0.9;
-    margin: 0;
+.auth form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
-.preview .subtitle {
-    font-size: 12px;
-    letter-spacing: 6px;
-    margin: 12px 0 40px;
+.auth input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--rose);
+    background: transparent;
 }
 
-.preview h2 {
-    font-size: 48px;
-    margin: 0 0 12px;
+.auth input:focus {
+    outline: 2px solid var(--burgundy);
 }
 
-.preview p {
-    font-size: 15px;
-}
-
-.preview button {
+.auth button {
+    padding: 14px;
+    margin-top: 12px;
     background: var(--burgundy);
     color: var(--cream);
-    border: 1px solid var(--burgundy);
-    padding: 15px 40px;
-    margin-top: 20px;
+    border: none;
     cursor: pointer;
-    transition: background 0.3s, color 0.3s;
 }
 
-.preview button:hover {
-    background: transparent;
+.auth a,
+.error-page a {
     color: var(--burgundy);
+}
+
+.form-error {
+    padding: 12px;
+    border: 1px solid var(--burgundy);
+    color: var(--burgundy);
+}
+
+.error-page {
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .auth,
+    .error-page {
+        margin: 20px 12px;
+        padding: 20px;
+    }
 }
