@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% set is_register = mode == "register" %}
+
+{% block title %}
+    {{ "Регистрация" if is_register else "Вход" }} — Lola
+{% endblock %}
+
+{% block content %}
+<section class="auth">
+    <a class="logo" href="/">Lola</a>
+
+    <h1>{{ "Регистрация" if is_register else "Вход" }}</h1>
+
+    {% if error %}
+        <p class="form-error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form method="post" action="{{ '/register' if is_register else '/login' }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+
+        {% if is_register %}
+            <label for="name">Имя</label>
+            <input type="text" id="name" name="name"
+                   autocomplete="name" required>
+        {% endif %}
+
+        <label for="email">Электронная почта</label>
+        <input type="email" id="email" name="email"
+               autocomplete="email" required>
+
+        <label for="password">Пароль</label>
+        <input type="password" id="password" name="password"
+               autocomplete="{{ 'new-password' if is_register else 'current-password' }}"
+               required>
+
+        <button type="submit">
+            {{ "Зарегистрироваться" if is_register else "Войти" }}
+        </button>
+    </form>
+
+    {% if is_register %}
+        <p>Уже есть аккаунт? <a href="/login">Войти</a></p>
+    {% else %}
+        <p>Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+    {% endif %}
+
+    <a href="/">Вернуться на главную</a>
+</section>
+{% endblock %}
