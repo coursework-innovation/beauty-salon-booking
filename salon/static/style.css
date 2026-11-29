@@ -1,0 +1,87 @@
+/* палитра lola */
+:root {
+    --rose: #A07876;
+    --burgundy: #702B2D;
+    --cream: #F8F5F1;
+    --lilac: #DDD0E6;
+    --brown: #493025;
+    --lemon: #D2D080;
+    --gray-blue: #C4D1DD;
+    --dark-blue: #131931;
+
+    --font-logo: 'Italianno', cursive;
+    --font-heading: 'Bodoni Moda', 'Cormorant Garamond', serif;
+    --font-text: 'Manrope', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-text);
+    background: var(--lilac);
+    color: var(--burgundy);
+}
+
+h1, h2, h3 {
+    font-family: var(--font-heading);
+    font-weight: 400;
+}
+
+button, input {
+    font: inherit;
+}
+
+.logo {
+    font-family: var(--font-logo);
+    font-weight: 400;
+}
+
+/* примерка шрифтов */
+.preview {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+}
+
+.preview .logo {
+    font-size: clamp(120px, 17vw, 240px);
+    line-height: 0.9;
+    margin: 0;
+}
+
+.preview .subtitle {
+    font-size: 12px;
+    letter-spacing: 6px;
+    margin: 12px 0 40px;
+}
+
+.preview h2 {
+    font-size: 48px;
+    margin: 0 0 12px;
+}
+
+.preview p {
+    font-size: 15px;
+}
+
+.preview button {
+    background: var(--burgundy);
+    color: var(--cream);
+    border: 1px solid var(--burgundy);
+    padding: 15px 40px;
+    margin-top: 20px;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s;
+}
+
+.preview button:hover {
+    background: transparent;
+    color: var(--burgundy);
+}
