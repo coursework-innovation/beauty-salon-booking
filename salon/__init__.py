@@ -1,17 +1,60 @@
-﻿import os
+﻿import logging
+import os
 
-from flask import Flask
+from flask import Flask, render_template
+from psycopg2 import IntegrityError
+from werkzeug.exceptions import HTTPException
 
-from .db import fetch_one
+from . import auth, db
+from .forms import now
 
 
 def create_app():
     app = Flask(__name__)
+    app.logger.setLevel(logging.INFO)
     app.secret_key = os.environ["SECRET_KEY"]
+
+    if len(app.secret_key) < 32:
+        raise RuntimeError("Установите SECRET_KEY длиной не менее 32 символов.")
+
+    app.config.update(
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SECURE=os.getenv("HTTPS_COOKIES") == "1",
+        MAX_CONTENT_LENGTH=128 * 1024,
+    )
+
+    app.register_blueprint(auth.bp)
+    app.before_request(auth.load_identity)
+    app.jinja_env.globals.update(csrf=auth.csrf, today=lambda: now().date())
+    app.jinja_env.filters["rub"] = (
+        lambda n: f"{n:,.2f}".replace(",", " ")
+        .rstrip("0")
+        .rstrip(".")
+        .replace(".", ",")
+    )
+
+    @app.errorhandler(HTTPException)
+    def http_error(error):
+        return (
+            render_template("error.html", code=error.code, message=error.description),
+            error.code,
+        )
+
+    @app.errorhandler(IntegrityError)
+    def conflict(error):
+        constraint = error.diag.constraint_name
+        app.logger.info("Отказ БД: %s", constraint)
+        message = (
+            "Это время уже занято. Выберите другой слот."
+            if constraint == "no_overlap"
+            else "Проверьте значения: запись уже существует или нарушена связь данных."
+        )
+        return render_template("error.html", code=409, message=message), 409
 
     @app.get("/health")
     def health():
-        fetch_one("SELECT 1")
+        db.fetch_one("SELECT 1")
         return {"status": "ok"}
 
     return app
