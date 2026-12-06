@@ -1,28 +1,58 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>{% block title %}Lola — салон красоты{% endblock %}</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;1,400&family=Cormorant+Garamond:wght@400;500;600&family=Italianno&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dottie — салон красоты{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='rail.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='dottie/ui.js') }}"></script>
+  {% block head %}{% endblock %}
 </head>
 <body>
-    <header>
-        {% block header %}{% endblock %}
-    </header>
-
-    <main>
-        {% block content %}{% endblock %}
-    </main>
-
-    <footer>
-        {% block footer %}{% endblock %}
-    </footer>
+  <header class="header">
+    {% block header %}
+    <div class="brand-banner">
+      <picture>
+        <source media="(max-width: 650px)" srcset="{{ url_for('static', filename='dottie/assets/header-mobile.png') }}">
+        <img src="{{ url_for('static', filename='dottie/assets/header.png') }}" alt="Салон красоты Dottie" width="1672" height="189">
+      </picture>
+      <a class="brand-home" href="/" aria-label="Dottie — главная"></a>
+      <div class="header-right" aria-label="Аккаунт">
+        {% if g.user %}
+          <a href="/cabinet">{{ g.user.name }}</a>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf" value="{{ csrf() if csrf is callable else csrf }}">
+            <button type="submit" class="link">Выйти</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}">Вход</a>
+          <a href="{{ url_for('auth.register') }}">Регистрация</a>
+        {% endif %}
+        <span class="brand-since">since 2008</span>
+      </div>
+    </div>
+    <nav class="site-nav" aria-label="Основное меню">
+      <a href="/masters">Мастера</a>
+      <a href="/services">Услуги</a>
+      <a href="/promotions">Акции</a>
+      <a href="/journal">Журнал</a>
+      <a href="/book">Записаться ↗</a>
+    </nav>
+    {% endblock %}
+  </header>
+  <main class="container">
+    {% for msg in get_flashed_messages() %}
+      <p class="notice" role="status">{{ msg }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    {% block footer %}
+      <a href="/">Dottie</a>
+      <span>a website made with love and beauty</span>
+      <a href="/journal">Beauty journal ↗</a>
+    {% endblock %}
+  </footer>
 </body>
 </html>

@@ -1,49 +1,86 @@
 {% extends "base.html" %}
 {% set is_register = mode == "register" %}
+{% set next_path = request.args.get('next', '') %}
 
 {% block title %}
-    {{ "Регистрация" if is_register else "Вход" }} — Lola
+    {{ "Регистрация" if is_register else "Вход" }} — Dottie
 {% endblock %}
 
 {% block content %}
-<section class="auth">
-    <a class="logo" href="/">Lola</a>
+<section class="auth-layout" aria-labelledby="auth-title">
+    <div class="auth-art">
+        <p class="editorial-index">01 / DOTTIE</p>
 
-    <h1>{{ "Регистрация" if is_register else "Вход" }}</h1>
+        <div class="auth-editorial">
+            {{ "HELLO" if is_register else "WELCOME" }}
+            <span>{{ "people" if is_register else "again" }}</span>
+        </div>
 
-    {% if error %}
-        <p class="form-error" role="alert">{{ error }}</p>
-    {% endif %}
+        <img src="{{ url_for('static', filename='dottie/assets/service-2.png') }}" alt="" width="360" height="410">
 
-    <form method="post" action="{{ '/register' if is_register else '/login' }}">
-        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <p class="auth-tagline">a website made with love and beauty</p>
+    </div>
 
-        {% if is_register %}
-            <label for="name">Имя</label>
-            <input type="text" id="name" name="name"
-                   autocomplete="name" required>
+    <div class="auth">
+        <p class="editorial-index">DOTTIE / BEAUTY CLUB</p>
+
+        <h1 id="auth-title">
+            {{ "Регистрация" if is_register else "Вход" }}
+        </h1>
+
+        <p class="muted">
+            {% if is_register %}
+                Welcome to the club! Создай аккаунт, чтобы записаться в Dottie.
+            {% else %}
+                Look who's back! Войди в аккаунт, чтобы управлять своими записями.
+            {% endif %}
+        </p>
+
+        {% if error %}
+            <p class="form-error" role="alert">{{ error }}</p>
         {% endif %}
 
-        <label for="email">Электронная почта</label>
-        <input type="email" id="email" name="email"
-               autocomplete="email" required>
+        <form method="post" action="{{ url_for('auth.register' if is_register else 'auth.login') }}">
+            <input type="hidden" name="csrf" value="{{ csrf() if csrf is callable else csrf }}">
+            <input type="hidden" name="next" value="{{ next_path }}">
 
-        <label for="password">Пароль</label>
-        <input type="password" id="password" name="password"
-               autocomplete="{{ 'new-password' if is_register else 'current-password' }}"
-               required>
+            {% if is_register %}
+                <label for="name">Имя</label>
+                <input type="text" id="name" name="name" autocomplete="name" maxlength="120" required>
+            {% endif %}
 
-        <button type="submit">
-            {{ "Зарегистрироваться" if is_register else "Войти" }}
-        </button>
-    </form>
+            <label for="email">Электронная почта</label>
+            <input type="email" id="email" name="email" autocomplete="email" maxlength="254" required>
 
-    {% if is_register %}
-        <p>Уже есть аккаунт? <a href="/login">Войти</a></p>
-    {% else %}
-        <p>Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
-    {% endif %}
+            <label for="password">Пароль</label>
+            <input type="password" id="password" name="password"
+                autocomplete="{{ 'new-password' if is_register else 'current-password' }}"
+                {% if is_register %}minlength="8" aria-describedby="password-hint"{% endif %}
+                required>
 
-    <a href="/">Вернуться на главную</a>
+            {% if is_register %}
+                <small id="password-hint" class="muted">
+                    Keep it secret! Не менее 8 символов и не более 72 байт.
+                </small>
+            {% endif %}
+
+            <button class="btn" type="submit">
+                {{ "Зарегистрироваться" if is_register else "Войти" }}
+                <span aria-hidden="true">→</span>
+            </button>
+        </form>
+
+        {% if is_register %}
+            <p>Уже есть аккаунт?
+                <a href="{{ url_for('auth.login', next=next_path) }}">Войти</a>
+            </p>
+        {% else %}
+            <p>Нет аккаунта?
+                <a href="{{ url_for('auth.register', next=next_path) }}">Зарегистрироваться</a>
+            </p>
+        {% endif %}
+
+        <a class="back-link" href="/">← На главную</a>
+    </div>
 </section>
 {% endblock %}

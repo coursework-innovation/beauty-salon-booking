@@ -1,0 +1,50 @@
+{% macro token() %}
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+{% endmacro %}
+
+{% macro service_select(items, selected='', all_label='Все услуги') %}
+  <select name="service">
+    <option value="">{{ all_label }}</option>
+    {% for service in items %}
+      <option value="{{ service.id }}" {% if service.id|string == selected|string %}selected{% endif %}>
+        {{ service.name }}
+      </option>
+    {% endfor %}
+  </select>
+{% endmacro %}
+
+{% macro stylist(m) %}
+  <a class="stylist" href="/masters/{{ m.id }}">
+    {% if m.photo %}
+      <img src="{{ m.photo }}" alt="" loading="lazy">
+    {% else %}
+      <span class="initial" aria-hidden="true">{{ m.name[0] }}</span>
+    {% endif %}
+    <div>
+      <h3>{{ m.name }}</h3>
+      <span class="specialty">{{ m.specialty }}</span>
+      {% if m.min_price is defined and m.min_price is not none %}
+        <p>от {{ m.min_price|rub }} ₽</p>
+      {% endif %}
+    </div>
+  </a>
+{% endmacro %}
+
+{% macro cost(o) %}
+  {% if o.discount %}<del>{{ o.original|rub }} ₽</del> {% endif %}<b>{{ o.price|rub }} ₽</b>
+{% endmacro %}
+
+{% macro weekdays(i) %}{{ ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'][i] }}{% endmacro %}
+{% macro dayshort(i) %}{{ ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i] }}{% endmacro %}
+
+{% macro master_rail(masters) %}
+  <div class="master-rail">
+    <div class="rail-track" tabindex="0" aria-label="Лента мастеров">
+      {% for master in masters %}
+        {{ stylist(master) }}
+      {% endfor %}
+    </div>
+    <button type="button" class="rail-arrow previous" aria-label="Предыдущие мастера" hidden>‹</button>
+    <button type="button" class="rail-arrow next" aria-label="Следующие мастера" hidden>›</button>
+  </div>
+{% endmacro %}
