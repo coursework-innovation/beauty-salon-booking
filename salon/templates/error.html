@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Ошибка {{ code }} — Lola{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <a class="logo" href="/">Lola</a>
+
+    <h1>{{ code }}</h1>
+    <h2>Что-то пошло не так</h2>
+
+    <p role="alert">{{ message }}</p>
+
+    <a href="/">Вернуться на главную</a>
+</section>
+{% endblock %}

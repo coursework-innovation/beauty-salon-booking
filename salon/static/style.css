@@ -1,0 +1,113 @@
+/* палитра lola */
+:root {
+    --rose: #A07876;
+    --burgundy: #702B2D;
+    --cream: #F8F5F1;
+    --lilac: #DDD0E6;
+    --brown: #493025;
+    --lemon: #D2D080;
+    --gray-blue: #C4D1DD;
+    --dark-blue: #131931;
+
+    --font-logo: 'Italianno', cursive;
+    --font-heading: 'Bodoni Moda', 'Cormorant Garamond', serif;
+    --font-text: 'Manrope', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-text);
+    background: var(--lilac);
+    color: var(--burgundy);
+}
+
+h1, h2, h3 {
+    font-family: var(--font-heading);
+    font-weight: 400;
+}
+
+button, input {
+    font: inherit;
+}
+
+.logo {
+    font-family: var(--font-logo);
+    font-weight: 400;
+}
+
+
+/* формы авторизации */
+.auth,
+.error-page {
+    max-width: 440px;
+    margin: 60px auto;
+    padding: 32px;
+    background: var(--cream);
+}
+
+.auth .logo,
+.error-page .logo {
+    display: block;
+    font-size: 64px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--burgundy);
+}
+
+.auth h1,
+.error-page h1 {
+    text-align: center;
+}
+
+.auth form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.auth input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--rose);
+    background: transparent;
+}
+
+.auth input:focus {
+    outline: 2px solid var(--burgundy);
+}
+
+.auth button {
+    padding: 14px;
+    margin-top: 12px;
+    background: var(--burgundy);
+    color: var(--cream);
+    border: none;
+    cursor: pointer;
+}
+
+.auth a,
+.error-page a {
+    color: var(--burgundy);
+}
+
+.form-error {
+    padding: 12px;
+    border: 1px solid var(--burgundy);
+    color: var(--burgundy);
+}
+
+.error-page {
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .auth,
+    .error-page {
+        margin: 20px 12px;
+        padding: 20px;
+    }
+}
