@@ -7,6 +7,7 @@ from werkzeug.exceptions import HTTPException
 
 from . import auth, db, public
 from .forms import now
+from .seed import seed
 
 
 def create_app():
@@ -24,6 +25,7 @@ def create_app():
         MAX_CONTENT_LENGTH=128 * 1024,
     )
 
+    app.cli.add_command(seed)
     app.register_blueprint(auth.bp)
     app.register_blueprint(public.bp)
     app.before_request(auth.load_identity)
