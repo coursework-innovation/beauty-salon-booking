@@ -1,0 +1,36 @@
+{% extends "_dottie_page.html" %}
+
+{% block title %}Акции — Dottie{% endblock %}
+
+{% block content %}
+<header class="dottie-heading dottie-editorial-heading">
+    <h1 class="dottie-art-heading dottie-art-promos">
+        <img src="{{ url_for('static', filename='dottie/v25/special-offers.webp') }}" alt="Акции" width="737" height="158">
+    </h1>
+    <p>Действующие скидки на услуги Dottie.</p>
+</header>
+
+{% if promos %}
+<div class="dottie-grid">
+    {% for promo in promos %}
+    <article class="card dottie-card dottie-promo" id="promo-{{ promo.id }}">
+        <span class="badge">−{{ promo.discount }}%</span>
+        <h2>{{ promo.title }}</h2>
+        <p>{{ promo.service }}{% if promo.master %} · {{ promo.master }}{% endif %}</p>
+        <p class="dottie-promo-price">
+            <del>{{ promo.original|rub }} ₽</del>
+            <strong>{% if promo.varies %}от {% endif %}{{ promo.price|rub }} ₽</strong>
+        </p>
+        <p class="muted">
+            <time datetime="{{ promo.begins.isoformat() }}">{{ promo.begins.strftime('%d.%m.%Y') }}</time> —
+            <time datetime="{{ promo.ends.isoformat() }}">{{ promo.ends.strftime('%d.%m.%Y') }}</time>
+        </p>
+        {% set booking = {'service': promo.service_id, 'master': promo.master_id} if promo.master_id else {'service': promo.service_id} %}
+        <a class="btn dottie-pink-button" href="/book?{{ booking|urlencode }}">Выбрать время ↗</a>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<p class="dottie-empty">Сейчас нет действующих акций. Цены мастеров есть на странице <a href="/services">услуг</a>.</p>
+{% endif %}
+{% endblock %}

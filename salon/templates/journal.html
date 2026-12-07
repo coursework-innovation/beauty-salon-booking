@@ -1,0 +1,52 @@
+{% extends "_dottie_page.html" %}
+{% from "_dottie_editorial.html" import magazines %}
+
+{% block title %}Журнал — Dottie{% endblock %}
+
+{% block content %}
+<header class="dottie-journal-banner dottie-journal-page-banner">
+    {% for edition in magazines %}
+    <img class="dottie-magazine dottie-magazine-{{ loop.index }}"
+         src="{{ url_for('static', filename='dottie/v25/' ~ edition) }}" alt="">
+    {% endfor %}
+    <div class="dottie-journal-banner-center">
+        <h1 class="dottie-journal-title" lang="en">BEAUTY <span>journal</span></h1>
+    </div>
+</header>
+
+<section class="dottie-section" aria-labelledby="journal-trends">
+    <h2 id="journal-trends">Тренды месяца</h2>
+    {% if trends %}
+    <div class="dottie-grid">
+        {% for trend in trends %}
+        <article class="card dottie-card dottie-journal-feature">
+            <h3>{{ trend.title }}</h3>
+            <p class="dottie-prose">{{ trend.body }}</p>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}<p class="dottie-empty">В этом месяце тренды ещё не опубликованы.</p>{% endif %}
+</section>
+
+<section class="dottie-section" aria-labelledby="journal-brands">
+    <h2 id="journal-brands">Бренды косметики</h2>
+    {% if brands %}
+    <div class="dottie-grid">
+        {% for brand in brands %}
+        <article class="card dottie-card">
+            <h3>{{ brand.name }}</h3>
+            <p class="dottie-prose">{{ brand.body }}</p>
+            {% for article in articles if article.brand_id == brand.id %}
+            <section class="dottie-journal-article">
+                <span class="badge">{{ article.kind }}</span>
+                <h4>{{ article.title }}</h4>
+                <p class="dottie-prose">{{ article.body }}</p>
+                <p class="muted">Автор: {{ article.author }}</p>
+            </section>
+            {% endfor %}
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}<p class="dottie-empty">Материалы о брендах пока не опубликованы.</p>{% endif %}
+</section>
+{% endblock %}
