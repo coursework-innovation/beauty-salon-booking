@@ -1,0 +1,105 @@
+{% extends "_dottie_page.html" %}
+{% from "parts.html" import token with context %}
+{% set role = g.user.role %}
+
+{% macro visit_card(visit) %}
+{% set statuses = {'booked': 'Запланирована', 'completed': 'Завершена', 'cancelled': 'Отменена'} %}
+<article class="card dottie-card dottie-visit">
+    <div class="dottie-section-heading">
+        <h3>{{ visit.service }}</h3>
+        <span class="badge">{{ statuses[visit.status] }}</span>
+    </div>
+    <p>
+        <time datetime="{{ visit.starts.isoformat() }}">{{ visit.starts.strftime('%d.%m.%Y в %H:%M') }}</time>–{{ visit.ends.strftime('%H:%M') }}
+        · {{ visit.price|rub }} ₽
+    </p>
+    <p class="muted">
+        Мастер: {{ visit.master }}{% if role != 'client' %} · Клиент: {{ visit.client }}{% endif %}
+    </p>
+
+    <div class="dottie-actions">
+        {% if visit.status == 'booked' and (role == 'admin' or (role == 'client' and visit.client_id == g.user.id and (visit.starts - current).total_seconds() >= 7200)) %}
+        <form method="post" action="/visits/{{ visit.id }}/cancel">
+            {{ token() }}
+            <button type="submit" class="outline">Отменить запись</button>
+        </form>
+        {% endif %}
+        {% if visit.status == 'booked' and visit.ends <= current and (role == 'admin' or (role == 'master' and visit.master_id == g.user.id)) %}
+        <form method="post" action="/visits/{{ visit.id }}/complete">
+            {{ token() }}
+            <button type="submit" class="btn">Завершить визит</button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if visit.status == 'completed' and role == 'client' and visit.client_id == g.user.id and not visit.rating %}
+    <details class="dottie-inline-detail">
+        <summary>Оставить отзыв</summary>
+        <form class="form dottie-form" method="post" action="/visits/{{ visit.id }}/review">
+            {{ token() }}
+            <label>Оценка
+                <select name="rating" required>
+                    <option value="">Выбери оценку</option>
+                    {% for score in range(5, 0, -1) %}<option value="{{ score }}">{{ score }} из 5</option>{% endfor %}
+                </select>
+            </label>
+            <label>Отзыв <textarea name="body" rows="3" maxlength="2000" required></textarea></label>
+            <button type="submit" class="btn">Опубликовать отзыв</button>
+        </form>
+    </details>
+    {% elif visit.rating %}
+    <p class="stars">Оценка {{ visit.rating }}/5</p>
+    {% endif %}
+</article>
+{% endmacro %}
+
+{% block title %}{{ 'Мои записи' if role == 'client' else 'Календарь записей' }} — Dottie{% endblock %}
+
+{% block content %}
+<header class="dottie-heading">
+    <h1>{{ 'Мои записи' if role == 'client' else 'Календарь записей' }}</h1>
+    <nav class="dottie-actions" aria-label="Действия в кабинете">
+        {% if role == 'client' %}
+        <a class="btn" href="/book">Новая запись ↗</a>
+        {% else %}
+        <a href="/manage">Управление</a>
+        <a href="/manage/stats">Статистика</a>
+        {% if role == 'admin' %}<a class="btn" href="/book">Записать клиента ↗</a>{% endif %}
+        {% endif %}
+    </nav>
+</header>
+
+{% if role == 'client' %}
+    {% for upcoming in [true, false] %}
+    <section class="dottie-section" aria-labelledby="{{ 'upcoming-visits' if upcoming else 'past-visits' }}">
+        <h2 id="{{ 'upcoming-visits' if upcoming else 'past-visits' }}">{{ 'Активные записи' if upcoming else 'История' }}</h2>
+        <div class="dottie-grid">
+            {% for visit in visits if (visit.status == 'booked' and visit.ends >= current) == upcoming %}
+            {{ visit_card(visit) }}
+            {% else %}
+            <p class="dottie-empty">{{ 'Активных записей пока нет.' if upcoming else 'История записей пока пуста.' }}</p>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+{% else %}
+    <form class="dottie-filter" method="get" action="/cabinet" aria-label="Период календаря">
+        <label>Дата начала <input type="date" name="day" value="{{ date }}" required></label>
+        <label>Период
+            <select name="period">
+                <option value="1"{% if period == 1 %} selected{% endif %}>День</option>
+                <option value="7"{% if period == 7 %} selected{% endif %}>Неделя</option>
+            </select>
+        </label>
+        <button type="submit" class="btn">Показать записи</button>
+    </form>
+    {% for visit in visits %}
+        {% if loop.first or loop.previtem.starts.date() != visit.starts.date() %}
+        <h2>{{ visit.starts.strftime('%d.%m.%Y') }}</h2>
+        {% endif %}
+        {{ visit_card(visit) }}
+    {% else %}
+        <p class="dottie-empty">За этот период записей нет.</p>
+    {% endfor %}
+{% endif %}
+{% endblock %}
