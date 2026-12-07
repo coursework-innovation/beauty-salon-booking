@@ -2,6 +2,9 @@
 {% from "parts.html" import cost, weekdays %}
 {% from "parts.html" import token with context %}
 {% set roles = {'client': 'Клиент', 'master': 'Мастер', 'admin': 'Администратор'} %}
+{% set tariff_service_ids = (tariffs|selectattr('service_id', 'defined')|map(attribute='service_id')|list)
+    + (tariffs|rejectattr('service_id', 'defined')|map(attribute='id')|list) %}
+{% set master_services = services|selectattr('id', 'in', tariff_service_ids)|list %}
 
 {% macro hidden(name, value) %}
     <input type="hidden" name="{{ name }}" value="{{ value }}">
@@ -19,12 +22,14 @@
 </label>
 {% endmacro %}
 
-{% macro service_field(selected=none) %}
+{% macro service_field(selected=none, choices=services, master_service_ids=none, personal=false) %}
 <label>Услуга
     <select name="service" required>
         <option value="">Выбери услугу</option>
-        {% for service in services %}
-        <option value="{{ service.id }}"{% if service.id == selected %} selected{% endif %}>{{ service.name }}</option>
+        {% for service in choices %}
+        {% set salon_only = master_service_ids is not none and service.id not in master_service_ids %}
+        <option value="{{ service.id }}"{% if salon_only %} data-salon-only{% endif %}
+                {% if personal and salon_only %} hidden disabled{% elif service.id == selected %} selected{% endif %}>{{ service.name }}</option>
         {% endfor %}
     </select>
 </label>
@@ -50,7 +55,8 @@
     </label>
     {% endif %}
     {{ field('Название акции', 'title', promo.title if promo else '', maxlength=200) }}
-    {{ service_field(promo.service_id if promo else none) }}
+    {{ service_field(promo.service_id if promo else none, services if admin else master_services,
+                     tariff_service_ids if admin else none, admin and promo and promo.master_id) }}
     {{ field('Скидка, %', 'discount', promo.discount if promo else '', 'number', min=1, max=90, step=1) }}
     {{ field('Дата начала', 'begins', promo.begins if promo else today(), 'date') }}
     {{ field('Дата окончания', 'ends', promo.ends if promo else today(), 'date') }}
@@ -197,7 +203,7 @@
 <section class="dottie-section" aria-labelledby="manage-content">
     <h2 id="manage-content">Акции и журнал</h2>
     <div class="dottie-detail-list">
-        <details class="card dottie-detail">
+        <details class="card dottie-detail" id="manage-promos">
             <summary>Акции</summary>
             <div class="dottie-detail-body">
                 {% for promo in promos if (promo.master_id and promo.master_id == mid) or (admin and not promo.master_id) %}
@@ -206,9 +212,10 @@
                     {{ promo_form(promo) }}
                 </details>
                 {% endfor %}
-                {% if services and (profile or admin) %}
+                {% if (admin and services) or (profile and master_services) %}
                     <h3>Новая акция</h3>
                     {{ promo_form() }}
+                {% elif profile and services %}<p class="muted">Для личной акции нужна услуга в тарифах мастера.</p>
                 {% else %}<p class="muted">Для акции нужна услуга в каталоге.</p>{% endif %}
             </div>
         </details>
@@ -315,5 +322,23 @@
         </details>
     </div>
 </section>
+{% endif %}
+
+{% if admin %}
+<script>
+document.getElementById('manage-promos').addEventListener('change', (event) => {
+    const scope = event.target;
+    if (!scope.matches('select[name="scope"]')) return;
+
+    const services = scope.form.elements.namedItem('service');
+    const selected = services.selectedOptions[0];
+    const personal = scope.value === 'master';
+    for (const option of services.querySelectorAll('[data-salon-only]')) {
+        option.hidden = personal;
+        option.disabled = personal;
+    }
+    if (selected?.disabled) services.value = '';
+});
+</script>
 {% endif %}
 {% endblock %}
