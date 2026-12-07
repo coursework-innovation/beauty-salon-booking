@@ -1,0 +1,319 @@
+{% extends "_dottie_page.html" %}
+{% from "parts.html" import cost, weekdays %}
+{% from "parts.html" import token with context %}
+{% set roles = {'client': 'Клиент', 'master': 'Мастер', 'admin': 'Администратор'} %}
+
+{% macro hidden(name, value) %}
+    <input type="hidden" name="{{ name }}" value="{{ value }}">
+{% endmacro %}
+
+{% macro field(label, name, value='', type='text', required=true, min=none, max=none, step=none, maxlength=none) %}
+<label>{{ label }}
+    <input type="{{ type }}" name="{{ name }}" value="{{ value }}"
+           {% if required %}required{% endif %}
+           {% if min is not none %}min="{{ min }}"{% endif %}
+           {% if max is not none %}max="{{ max }}"{% endif %}
+           {% if step is not none %}step="{{ step }}"{% endif %}
+           {% if maxlength is not none %}maxlength="{{ maxlength }}"{% endif %}
+           {% if type == 'password' %}minlength="8" autocomplete="new-password"{% endif %}>
+</label>
+{% endmacro %}
+
+{% macro service_field(selected=none) %}
+<label>Услуга
+    <select name="service" required>
+        <option value="">Выбери услугу</option>
+        {% for service in services %}
+        <option value="{{ service.id }}"{% if service.id == selected %} selected{% endif %}>{{ service.name }}</option>
+        {% endfor %}
+    </select>
+</label>
+{% endmacro %}
+
+{% macro save(label='Сохранить') %}
+    <button class="btn" type="submit">{{ label }}</button>
+{% endmacro %}
+
+{% macro promo_form(promo=none) %}
+<form class="form dottie-form" method="post" action="/manage/promos">
+    {{ token() }}
+    {% if mid is not none %}{{ hidden('master', mid) }}{% endif %}
+    {% if promo %}{{ hidden('id', promo.id) }}{% endif %}
+    {% if admin %}
+    <label>Для кого действует акция
+        <select name="scope">
+            <option value="salon">Весь салон</option>
+            {% if profile %}
+            <option value="master"{% if promo and promo.master_id %} selected{% endif %}>Выбранный мастер</option>
+            {% endif %}
+        </select>
+    </label>
+    {% endif %}
+    {{ field('Название акции', 'title', promo.title if promo else '', maxlength=200) }}
+    {{ service_field(promo.service_id if promo else none) }}
+    {{ field('Скидка, %', 'discount', promo.discount if promo else '', 'number', min=1, max=90, step=1) }}
+    {{ field('Дата начала', 'begins', promo.begins if promo else today(), 'date') }}
+    {{ field('Дата окончания', 'ends', promo.ends if promo else today(), 'date') }}
+    {{ save('Сохранить акцию') }}
+</form>
+{% endmacro %}
+
+{% macro service_form(service=none) %}
+<form class="form dottie-form" method="post" action="/manage/services">
+    {{ token() }}
+    {% if service %}{{ hidden('id', service.id) }}{% endif %}
+    {{ field('Название услуги', 'name', service.name if service else '', maxlength=200) }}
+    {{ field('Категория', 'category', service.category if service else '', maxlength=200) }}
+    {{ field('Длительность, мин', 'duration', service.duration if service else 60, 'number', min=5, max=720, step=1) }}
+    {{ field('Базовая цена, ₽', 'price', service.price if service else '', 'number', min=0, max='99999999.99', step='0.01') }}
+    <label class="dottie-check"><input type="checkbox" name="active" value="yes"{% if not service or service.active %} checked{% endif %}> Доступна для записи</label>
+    {{ save('Сохранить услугу') }}
+</form>
+{% endmacro %}
+
+{% macro trend_form(trend=none) %}
+<form class="form dottie-form" method="post" action="/manage/trends">
+    {{ token() }}
+    {% if trend %}{{ hidden('id', trend.id) }}{% endif %}
+    {{ field('Месяц', 'month', (trend.month if trend else today()).strftime('%Y-%m'), 'month') }}
+    {{ field('Заголовок', 'title', trend.title if trend else '', maxlength=200) }}
+    <label>Материал <textarea name="body" rows="4" maxlength="4000" required>{{ trend.body if trend else '' }}</textarea></label>
+    {{ save('Сохранить тренд') }}
+</form>
+{% endmacro %}
+
+{% macro brand_form(brand=none) %}
+<form class="form dottie-form" method="post" action="/manage/brands">
+    {{ token() }}
+    {% if brand %}{{ hidden('id', brand.id) }}{% endif %}
+    {{ field('Название бренда', 'name', brand.name if brand else '', maxlength=200) }}
+    <label>Описание <textarea name="body" rows="4" maxlength="4000" required>{{ brand.body if brand else '' }}</textarea></label>
+    {{ save('Сохранить бренд') }}
+</form>
+{% endmacro %}
+
+{% block title %}{{ 'Управление салоном' if admin else 'Настройки мастера' }} — Dottie{% endblock %}
+
+{% block content %}
+<header class="dottie-heading">
+    <h1>{{ 'Управление салоном' if admin else 'Настройки мастера' }}</h1>
+    <nav class="dottie-actions" aria-label="Разделы управления">
+        <a href="/cabinet">Календарь</a>
+        <a href="/manage/stats">Статистика</a>
+    </nav>
+</header>
+
+{% if admin and staff %}
+<form class="dottie-filter" method="get" action="/manage" aria-label="Выбор мастера">
+    <label>Мастер
+        <select name="master" required>
+            {% for master in staff %}
+            <option value="{{ master.id }}"{% if master.id == mid %} selected{% endif %}>{{ master.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button class="btn" type="submit">Выбрать мастера</button>
+</form>
+{% endif %}
+
+<section class="dottie-section" aria-labelledby="manage-profile">
+    <h2 id="manage-profile">Профиль и запись</h2>
+    {% if profile %}
+    <div class="dottie-detail-list">
+        <details class="card dottie-detail">
+            <summary>Профиль мастера</summary>
+            <div class="dottie-detail-body">
+                <form class="form dottie-form" method="post" action="/manage/profile">
+                    {{ token() }}{{ hidden('master', mid) }}
+                    {{ field('Специализация', 'specialty', profile.specialty, maxlength=120) }}
+                    {{ field('Стаж, лет', 'experience', profile.experience, 'number', min=0, max=80, step=1) }}
+                    {{ field('Ссылка на фото', 'photo', profile.photo or '', required=false, maxlength=1500) }}
+                    <label>О себе <textarea name="bio" rows="4" maxlength="2000">{{ profile.bio }}</textarea></label>
+                    {{ save('Сохранить профиль') }}
+                </form>
+            </div>
+        </details>
+
+        <details class="card dottie-detail">
+            <summary>Расписание и выходные</summary>
+            <div class="dottie-detail-body dottie-detail-list">
+                {% for weekday in range(7) %}
+                {% set shift = shifts|selectattr('weekday', 'equalto', weekday)|first|default(none) %}
+                <form class="dottie-filter dottie-day-form" method="post" action="/manage/shift" aria-label="{{ weekdays(weekday) }}">
+                    {{ token() }}{{ hidden('master', mid) }}{{ hidden('weekday', weekday) }}
+                    <b>{{ weekdays(weekday) }}</b>
+                    {{ field('Начало', 'opens', shift.opens.strftime('%H:%M') if shift else '10:00', 'time') }}
+                    {{ field('Конец', 'closes', shift.closes.strftime('%H:%M') if shift else '19:00', 'time') }}
+                    <label class="dottie-check"><input type="checkbox" name="off" value="yes"{% if not shift %} checked{% endif %}> Выходной</label>
+                    {{ save() }}
+                </form>
+                {% endfor %}
+            </div>
+        </details>
+
+        <details class="card dottie-detail">
+            <summary>Услуги и личные цены</summary>
+            <div class="dottie-detail-body">
+                {% for tariff in tariffs %}
+                <div class="row"><span>{{ tariff.name }}</span><span>{{ cost(tariff) }}</span></div>
+                {% endfor %}
+                {% if services %}
+                <form class="form dottie-form" method="post" action="/manage/tariffs">
+                    {{ token() }}{{ hidden('master', mid) }}
+                    {{ service_field() }}
+                    {{ field('Личная цена, ₽', 'price', '', 'number', required=false, min=0, max='99999999.99', step='0.01') }}
+                    <small class="muted">Оставь цену пустой, чтобы использовать базовый тариф салона.</small>
+                    {{ save('Сохранить тариф') }}
+                </form>
+                {% else %}<p class="muted">Для тарифа сначала нужна услуга в каталоге.</p>{% endif %}
+            </div>
+        </details>
+
+        <details class="card dottie-detail">
+            <summary>Портфолио</summary>
+            <div class="dottie-detail-body">
+                {% if works %}
+                <div class="gallery dottie-gallery">
+                    {% for work in works %}
+                    <figure>
+                        <img src="{{ work.image }}" alt="" loading="lazy" width="260" height="260">
+                        <figcaption>{{ work.title }}</figcaption>
+                    </figure>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <form class="form dottie-form" method="post" action="/manage/works">
+                    {{ token() }}{{ hidden('master', mid) }}
+                    {{ field('Подпись к работе', 'title', maxlength=200) }}
+                    {{ field('Ссылка на изображение', 'image', maxlength=1500) }}
+                    {{ save('Добавить работу') }}
+                </form>
+            </div>
+        </details>
+    </div>
+    {% else %}<p class="dottie-empty">Профиль мастера пока недоступен.</p>{% endif %}
+</section>
+
+<section class="dottie-section" aria-labelledby="manage-content">
+    <h2 id="manage-content">Акции и журнал</h2>
+    <div class="dottie-detail-list">
+        <details class="card dottie-detail">
+            <summary>Акции</summary>
+            <div class="dottie-detail-body">
+                {% for promo in promos if (promo.master_id and promo.master_id == mid) or (admin and not promo.master_id) %}
+                <details class="dottie-inline-detail">
+                    <summary>{{ promo.title }} · −{{ promo.discount }}%</summary>
+                    {{ promo_form(promo) }}
+                </details>
+                {% endfor %}
+                {% if services and (profile or admin) %}
+                    <h3>Новая акция</h3>
+                    {{ promo_form() }}
+                {% else %}<p class="muted">Для акции нужна услуга в каталоге.</p>{% endif %}
+            </div>
+        </details>
+        <details class="card dottie-detail">
+            <summary>Советы, факты и истории</summary>
+            <div class="dottie-detail-body">
+                {% if brands %}
+                <form class="form dottie-form" method="post" action="/manage/articles">
+                    {{ token() }}
+                    <label>Бренд
+                        <select name="brand" required>
+                            <option value="">Выбери бренд</option>
+                            {% for brand in brands %}<option value="{{ brand.id }}">{{ brand.name }}</option>{% endfor %}
+                        </select>
+                    </label>
+                    <label>Тип материала
+                        <select name="kind">
+                            <option>Совет</option><option>Факт</option><option>История</option>
+                        </select>
+                    </label>
+                    {{ field('Заголовок', 'title', maxlength=200) }}
+                    <label>Текст <textarea name="body" rows="4" maxlength="4000" required></textarea></label>
+                    {{ save('Опубликовать материал') }}
+                </form>
+                {% else %}<p class="muted">Для публикации сначала добавь бренд в справочник.</p>{% endif %}
+            </div>
+        </details>
+    </div>
+</section>
+
+{% if admin %}
+<section class="dottie-section" aria-labelledby="manage-admin">
+    <h2 id="manage-admin">Справочники салона</h2>
+    <div class="dottie-detail-list">
+        <details class="card dottie-detail">
+            <summary>Пользователи и новые мастера</summary>
+            <div class="dottie-detail-body">
+                {% for user in users %}
+                <div class="row">
+                    <div><strong>{{ user.name }}</strong> · {{ roles[user.role] }}<br><span class="muted">{{ user.email }}</span></div>
+                    <div class="dottie-actions">
+                        <span class="badge">{{ 'Активен' if user.active else 'Отключён' }}</span>
+                        {% if user.id != g.user.id %}
+                        <form method="post" action="/manage/users">
+                            {{ token() }}{{ hidden('id', user.id) }}{{ hidden('active', 'no' if user.active else 'yes') }}
+                            <button type="submit" class="outline">{{ 'Отключить' if user.active else 'Включить' }}</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+                <h3>Добавить мастера</h3>
+                <form class="form dottie-form" method="post" action="/manage/masters">
+                    {{ token() }}
+                    {{ field('Имя', 'name', maxlength=120) }}
+                    {{ field('Электронная почта', 'email', '', 'email', maxlength=254) }}
+                    {{ field('Пароль', 'password', '', 'password') }}
+                    {{ field('Специализация', 'specialty', maxlength=120) }}
+                    {{ save('Создать аккаунт мастера') }}
+                </form>
+            </div>
+        </details>
+
+        <details class="card dottie-detail">
+            <summary>Каталог услуг</summary>
+            <div class="dottie-detail-body">
+                {% for service in services %}
+                <details class="dottie-inline-detail">
+                    <summary>{{ service.name }}</summary>
+                    {{ service_form(service) }}
+                </details>
+                {% endfor %}
+                <h3>Новая услуга</h3>
+                {{ service_form() }}
+            </div>
+        </details>
+
+        <details class="card dottie-detail">
+            <summary>Тренды месяца</summary>
+            <div class="dottie-detail-body">
+                {% for trend in trends %}
+                <details class="dottie-inline-detail">
+                    <summary>{{ trend.title }} · {{ trend.month.strftime('%m.%Y') }}</summary>
+                    {{ trend_form(trend) }}
+                </details>
+                {% endfor %}
+                <h3>Новый тренд</h3>
+                {{ trend_form() }}
+            </div>
+        </details>
+
+        <details class="card dottie-detail">
+            <summary>Бренды</summary>
+            <div class="dottie-detail-body">
+                {% for brand in brands %}
+                <details class="dottie-inline-detail">
+                    <summary>{{ brand.name }}</summary>
+                    {{ brand_form(brand) }}
+                </details>
+                {% endfor %}
+                <h3>Новый бренд</h3>
+                {{ brand_form() }}
+            </div>
+        </details>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
