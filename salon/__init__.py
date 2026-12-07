@@ -5,7 +5,7 @@ from flask import Flask, render_template
 from psycopg2 import IntegrityError
 from werkzeug.exceptions import HTTPException
 
-from . import auth, db, public, visits
+from . import auth, db, manage, public, visits
 from .forms import now
 from .seed import seed
 
@@ -29,6 +29,7 @@ def create_app():
     app.register_blueprint(auth.bp)
     app.register_blueprint(public.bp)
     app.register_blueprint(visits.bp)
+    app.register_blueprint(manage.bp)
     app.before_request(auth.load_identity)
     app.jinja_env.globals.update(csrf=auth.csrf, today=lambda: now().date())
     app.jinja_env.filters["rub"] = (
@@ -60,5 +61,14 @@ def create_app():
     def health():
         db.fetch_one("SELECT 1")
         return {"status": "ok"}
+
+    @app.get("/docs")
+    def route_reference():
+        routes = sorted(
+            (rule.rule, ", ".join(sorted(rule.methods - {"HEAD", "OPTIONS"})))
+            for rule in app.url_map.iter_rules()
+            if rule.endpoint != "static"
+        )
+        return render_template("routes.html", routes=routes)
 
     return app

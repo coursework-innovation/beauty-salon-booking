@@ -164,7 +164,7 @@ def login():
     with transaction() as connection:
         with connection.cursor(cursor_factory=RealDictCursor) as cursor:
             cursor.execute(
-                "SELECT id, password_hash FROM users WHERE email = %s AND active",
+                "SELECT id, password_hash FROM users WHERE email = %s AND active FOR SHARE",
                 (email,),
             )
             user = cursor.fetchone()
