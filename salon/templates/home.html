@@ -33,20 +33,35 @@
             'nail': (2, 'Nail', 'Маникюр, педикюр и дизайн ногтей', true),
             'makeup': (3, 'Makeup', 'Макияж и создание образов', false)
         } %}
-        <div class="dottie-master-mosaic">
-            {% for slot in [0, 1, 'hair', 'nail', 2, 3, 4, 5, 'makeup'] %}
-                {% if slot is string %}
-                    {{ master_edition(*editions[slot]) }}
-                {% elif slot < masters|length %}
-                    {{ portrait(masters[slot], editorial=true) }}
-                {% else %}
-                    <a class="dottie-portrait-link dottie-editorial-fallback" href="/masters" aria-label="Открыть каталог мастеров">
-                        <img src="{{ url_for('static', filename='dottie/assets/master-' ~ (slot + 1) ~ '.png') }}"
-                             alt="" width="332" height="371" loading="lazy">
-                        <span class="dottie-portrait-label">Каталог мастеров <span aria-hidden="true">↗</span></span>
-                    </a>
-                {% endif %}
-            {% endfor %}
+        {% if not masters %}<p class="dottie-empty">Мастеров пока нет</p>{% endif %}
+        {% set page_count = (masters|length + 5) // 6 if masters else 1 %}
+        <div data-dottie-master-pages>
+            <div id="dottie-master-pages">
+                {% for page in range(page_count) %}
+                <div class="dottie-master-mosaic" data-dottie-master-page>
+                    {% for slot in [0, 1, 'hair', 'nail', 2, 3, 4, 5, 'makeup'] %}
+                        {% if slot is string %}
+                            {{ master_edition(*editions[slot]) }}
+                        {% elif page * 6 + slot < masters|length %}
+                            {{ portrait(masters[page * 6 + slot], editorial=true) }}
+                        {% else %}
+                            <a class="dottie-portrait-link dottie-editorial-fallback" href="/masters" aria-label="Открыть каталог мастеров">
+                                <img src="{{ url_for('static', filename='dottie/assets/master-' ~ (slot + 1) ~ '.png') }}"
+                                     alt="" width="332" height="371" loading="lazy">
+                                <span class="dottie-portrait-label">Каталог мастеров <span aria-hidden="true">↗</span></span>
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+            {% if page_count > 1 %}
+            <div class="dottie-master-pager" role="group" aria-label="Перелистывание мастеров" data-master-pager hidden>
+                <button class="btn dottie-pink-button" type="button" aria-label="Предыдущие мастера" aria-controls="dottie-master-pages" data-master-previous>‹</button>
+                <span role="status" data-master-page-status></span>
+                <button class="btn dottie-pink-button" type="button" aria-label="Следующие мастера" aria-controls="dottie-master-pages" data-master-next>›</button>
+            </div>
+            {% endif %}
         </div>
     {% elif masters %}
         <div class="dottie-catalog-portraits">

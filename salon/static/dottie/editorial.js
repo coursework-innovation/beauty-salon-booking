@@ -1,6 +1,39 @@
 'use strict';
 
 (() => {
+    const gallery = document.querySelector('[data-dottie-master-pages]');
+    const pager = gallery?.querySelector('[data-master-pager]');
+    if (!pager) {
+        return;
+    }
+
+    const pages = Array.from(gallery.querySelectorAll('[data-dottie-master-page]'));
+    const previous = pager.querySelector('[data-master-previous]');
+    const next = pager.querySelector('[data-master-next]');
+    const status = pager.querySelector('[data-master-page-status]');
+    let current = 0;
+
+    function showPage(index) {
+        if (index < 0 || index >= pages.length) {
+            return;
+        }
+
+        current = index;
+        pages.forEach((page, number) => {
+            page.hidden = number !== current;
+        });
+        previous.setAttribute('aria-disabled', String(current === 0));
+        next.setAttribute('aria-disabled', String(current === pages.length - 1));
+        status.textContent = `Страница ${current + 1} из ${pages.length}`;
+    }
+
+    previous.addEventListener('click', () => showPage(current - 1));
+    next.addEventListener('click', () => showPage(current + 1));
+    showPage(0);
+    pager.hidden = false;
+})();
+
+(() => {
     const lanes = document.querySelectorAll('[data-dottie-trucks] .dottie-truck-lane');
     if (!lanes.length || !('IntersectionObserver' in window)) {
         return;

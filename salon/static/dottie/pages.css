@@ -98,6 +98,30 @@ body:has(.dottie-cover-v25) .container {
     container-type: inline-size;
 }
 
+.dottie-master-mosaic:not([hidden]) + .dottie-master-mosaic:not([hidden]) {
+    margin-block-start: 13px;
+}
+
+.dottie-master-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-block-start: 16px;
+}
+
+.dottie-master-pager .btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 5px 12px;
+    font-size: 1.4rem;
+}
+
+.dottie-master-pager .btn[aria-disabled="true"] {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
 .dottie-master-edition {
     display: flex;
     flex-direction: column;
