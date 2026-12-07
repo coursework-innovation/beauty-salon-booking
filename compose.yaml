@@ -12,6 +12,7 @@ services:
       - beauty_data:/var/lib/postgresql/data
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./db/prices.sql:/docker-entrypoint-initdb.d/02-prices.sql:ro
+      - ./db/analytics.sql:/docker-entrypoint-initdb.d/03-analytics.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U beauty -d beauty"]
       interval: 3s
