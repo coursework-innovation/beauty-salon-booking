@@ -5,7 +5,7 @@ from flask import Flask, render_template
 from psycopg2 import IntegrityError
 from werkzeug.exceptions import HTTPException
 
-from . import auth, db, public
+from . import auth, db, public, visits
 from .forms import now
 from .seed import seed
 
@@ -28,6 +28,7 @@ def create_app():
     app.cli.add_command(seed)
     app.register_blueprint(auth.bp)
     app.register_blueprint(public.bp)
+    app.register_blueprint(visits.bp)
     app.before_request(auth.load_identity)
     app.jinja_env.globals.update(csrf=auth.csrf, today=lambda: now().date())
     app.jinja_env.filters["rub"] = (
