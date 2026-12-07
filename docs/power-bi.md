@@ -20,6 +20,17 @@ docker compose exec -T db psql -v ON_ERROR_STOP=1 -U beauty -d beauty < db/analy
 
 В F14 при создании записи нужно записать `offers(дата визита).original` в `visits.original_price`, `offers(дата визита).discount` в `visits.discount_percent` и сохранить итоговую `offers(дата визита).price` той же вставкой. PostgreSQL сам заполняет `created_at`. Для старых визитов дата создания и сведения о скидке остаются пустыми, если они раньше не фиксировались. В Power BI сумму скидок считайте только по завершённым визитам с заполненной `original_price`.
 
+Мера скидок для данных из PostgreSQL
+
+```dax
+Сумма предоставленных скидок =
+CALCULATE(
+    SUMX(Visits, Visits[original_price] - Visits[price]),
+    KEEPFILTERS(Visits[status] = "completed"),
+    KEEPFILTERS(NOT ISBLANK(Visits[original_price]))
+)
+```
+
 В Power Query сохраните названия таблиц и связи исходного отчёта. После смены источника сверьте типы денежных и календарных полей. Длительность и срок между созданием записи и началом визита можно вычислять прежними выражениями по полям `starts`, `ends`, `visit_date` и `booking_date`. Размер календаря должен охватывать фактические даты новой базы.
 
 Для повторной сверки сравните графики выручки и отмен с SQL по той же дате и статусу. Данные из Excel остаются учебным набором для показа длинных рядов.
