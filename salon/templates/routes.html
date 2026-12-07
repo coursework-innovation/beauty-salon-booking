@@ -1,0 +1,24 @@
+{% extends "_dottie_page.html" %}
+
+{% block title %}Справочник маршрутов — Dottie{% endblock %}
+
+{% block content %}
+<header class="dottie-heading">
+    <h1>Справочник маршрутов</h1>
+</header>
+
+{% if routes %}
+<div class="dottie-table" tabindex="0" role="region" aria-label="Маршруты приложения">
+    <table>
+        <thead><tr><th scope="col">Метод</th><th scope="col">Путь</th></tr></thead>
+        <tbody>
+            {% for path, methods in routes %}
+            <tr><td>{{ methods }}</td><th scope="row"><code>{{ path }}</code></th></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="dottie-empty">Список маршрутов пока пуст.</p>
+{% endif %}
+{% endblock %}

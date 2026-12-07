@@ -1,0 +1,43 @@
+{% extends "_dottie_page.html" %}
+
+{% block title %}Статистика — Dottie{% endblock %}
+
+{% block content %}
+<header class="dottie-heading">
+    <a class="back-link" href="/manage">← Управление</a>
+    <h1>Статистика {{ 'мастера' if g.user.role == 'master' else 'салона' }}</h1>
+</header>
+
+<form class="dottie-filter" method="get" action="/manage/stats" aria-label="Период отчёта">
+    <label>С <input name="from" type="date" value="{{ since }}" required></label>
+    <label>По <input name="to" type="date" value="{{ until }}" required></label>
+    <button type="submit" class="btn">Показать отчёт</button>
+</form>
+
+<dl class="dottie-metrics">
+    <div><dt>Записей</dt><dd>{{ data|sum(attribute='total') }}</dd></div>
+    <div><dt>Завершено</dt><dd>{{ data|sum(attribute='completed') }}</dd></div>
+    <div><dt>Выручка по завершённым визитам</dt><dd>{{ data|sum(attribute='revenue')|rub }} ₽</dd></div>
+</dl>
+
+{% if data %}
+<div class="dottie-table" tabindex="0" role="region" aria-label="Статистика по услугам">
+    <table>
+        <caption>Статистика по услугам</caption>
+        <thead><tr><th scope="col">Услуга</th><th scope="col">Записи</th><th scope="col">Завершены</th><th scope="col">Выручка</th></tr></thead>
+        <tbody>
+            {% for service in data %}
+            <tr>
+                <th scope="row">{{ service.name }}</th>
+                <td>{{ service.total }}</td>
+                <td>{{ service.completed }}</td>
+                <td>{{ service.revenue|rub }} ₽</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="dottie-empty">За выбранный период записей нет.</p>
+{% endif %}
+{% endblock %}
