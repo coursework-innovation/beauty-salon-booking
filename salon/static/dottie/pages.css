@@ -1,0 +1,1176 @@
+.dottie-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.dottie-heading {
+    margin: 0 0 26px;
+    padding-block: 10px 24px;
+    border-bottom: 1px solid var(--dottie-pink);
+}
+
+.dottie-heading h1,
+.dottie-profile h1 {
+    margin: 0 0 10px;
+    font-size: clamp(2.3rem, 5vw, 4.5rem);
+    letter-spacing: -.055em;
+    overflow-wrap: anywhere;
+    color: #a32d55;
+}
+
+.dottie-heading p,
+.dottie-heading .dottie-actions {
+    margin: 8px 0 0;
+}
+
+.dottie-heading .back-link {
+    margin: 0 0 16px;
+}
+
+body:has(.dottie-cover-v25) .container {
+    max-width: none;
+    padding: 0 0 24px;
+}
+
+.dottie-cover-v25 > img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.dottie-home-inner {
+    width: min(92%, 1120px);
+    margin-inline: auto;
+}
+
+.dottie-editorial-heading {
+    text-align: center;
+}
+
+.dottie-editorial-heading .dottie-art-heading,
+.dottie-section .dottie-art-heading {
+    width: min(88%, var(--art-width));
+    margin: 0 auto 20px;
+}
+
+.dottie-art-heading img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.dottie-art-masters { --art-width: 681px; }
+.dottie-art-services { --art-width: 900px; }
+.dottie-art-promos { --art-width: 737px; }
+
+.dottie-center-action {
+    text-align: center;
+    margin-block: 20px 10px;
+}
+
+.btn.dottie-pink-button {
+    color: #a32d55;
+    border: 2px solid var(--dottie-pink);
+    background: var(--dottie-paper);
+}
+
+.btn.dottie-pink-button:hover {
+    background: #a32d55;
+    color: white;
+}
+
+.dottie-master-mosaic,
+.dottie-catalog-portraits {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dottie-catalog-portraits {
+    gap: clamp(10px, 2vw, 22px);
+}
+
+.dottie-master-mosaic {
+    gap: clamp(6px, .95vw, 13px);
+    container-type: inline-size;
+}
+
+.dottie-master-edition {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    aspect-ratio: 332 / 371;
+    padding: 3cqw 2.8cqw;
+    border: 1px solid var(--dottie-pink);
+    color: var(--dottie-pink);
+}
+
+.dottie-edition-number {
+    font-weight: 700;
+    line-height: 1;
+}
+
+.dottie-master-edition .dottie-edition-number {
+    font-size: clamp(.85rem, 2.2cqw, 1.65rem);
+}
+
+.dottie-master-edition h3 {
+    margin: 3cqw 0 0;
+    font-size: 6.7cqw;
+    font-weight: 700;
+    line-height: .9;
+    letter-spacing: -.035em;
+    color: inherit;
+}
+
+.dottie-master-edition h3 img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: -.12cqw;
+}
+
+.dottie-master-edition p {
+    margin: 2.3cqw 0 0;
+    font-size: max(.75rem, 2.2cqw);
+    line-height: 1.25;
+}
+
+.dottie-master-edition-filled {
+    background: var(--dottie-pink);
+    color: white;
+}
+
+.dottie-master-edition-filled img {
+    filter: brightness(0) invert(1);
+}
+
+.dottie-master-mosaic .dottie-portrait-card {
+    border: 0;
+}
+
+.dottie-master-mosaic .dottie-portrait-label {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .2s, transform .2s;
+}
+
+.dottie-master-mosaic .dottie-portrait-link:is(:hover, :focus-visible) .dottie-portrait-label {
+    opacity: 1;
+    transform: none;
+}
+
+.dottie-services-editorial {
+    position: relative;
+    isolation: isolate;
+    width: min(94%, 1447px);
+    margin-inline: auto;
+    padding: 12px clamp(6px, 2vw, 35px) 25px;
+    overflow: hidden;
+    container-type: inline-size;
+}
+
+.dottie-service-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 2.8vw, 44px);
+    align-items: start;
+}
+
+.dottie-service-tile {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-top: 2.2cqw;
+    color: var(--dottie-pink);
+}
+
+.dottie-service-tile:nth-child(2) {
+    padding-top: 0;
+}
+
+.dottie-service-tile .dottie-edition-number {
+    font-size: clamp(.72rem, 1.5cqw, 1.35rem);
+}
+
+.dottie-service-tile h3 {
+    margin: .85cqw 0 .4cqw;
+    font-size: clamp(1.2rem, 4.15cqw, 4.25rem);
+    font-weight: 700;
+    line-height: .98;
+    letter-spacing: -.05em;
+    color: inherit;
+}
+
+.dottie-service-tile h3 img {
+    width: 96%;
+    height: auto;
+    display: block;
+}
+
+.dottie-service-tile p {
+    font-size: clamp(.75rem, 1.55cqw, 1.45rem);
+    min-height: 2.4em;
+    line-height: 1.16;
+    margin: 6px 0 10px;
+}
+
+.dottie-service-tile a {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--dottie-pink);
+    background: var(--dottie-paper);
+}
+
+.dottie-service-tile a img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform .32s ease;
+}
+
+.dottie-service-tile a span {
+    position: absolute;
+    inset: auto 0 0 auto;
+    padding: .3em .65em;
+    border: 1px solid var(--dottie-pink);
+    background: var(--dottie-paper);
+    opacity: 0;
+    transform: translateY(100%);
+    transition: opacity .22s, transform .22s;
+}
+
+.dottie-service-tile a:is(:hover, :focus-visible) img {
+    transform: scale(1.045);
+}
+
+.dottie-service-tile a:is(:hover, :focus-visible) span {
+    opacity: 1;
+    transform: none;
+}
+
+.dottie-service-star {
+    position: absolute;
+    z-index: -1;
+    inset: auto 8% 0;
+    height: 45%;
+    background: #f78cb5;
+    clip-path: polygon(0 60%, 31% 74%, 23% 22%, 42% 57%, 51% 0, 53% 55%, 77% 35%, 63% 74%, 100% 60%, 80% 100%, 21% 100%);
+    transition: filter .2s;
+}
+
+.dottie-services-editorial:has(a:is(:hover, :focus-visible)) .dottie-service-star {
+    filter: saturate(1.25) brightness(1.04);
+}
+
+.dottie-services-editorial .dottie-center-action {
+    margin-top: clamp(20px, 4vw, 65px);
+}
+
+.dottie-services-editorial .dottie-center-action .btn {
+    outline: 3px solid var(--dottie-paper);
+    min-width: min(48%, 360px);
+}
+
+.dottie-trucks {
+    width: min(88%, 760px);
+    margin-inline: auto;
+    overflow: hidden;
+    container-type: inline-size;
+}
+
+.dottie-truck-lane {
+    --drive-start: 120%;
+    display: flow-root;
+    margin-bottom: 12px;
+}
+
+.dottie-truck-lane-left {
+    --drive-start: -120%;
+}
+
+.dottie-truck {
+    display: block;
+    position: relative;
+    margin-inline: auto;
+    transition: transform .65s cubic-bezier(.2, .7, .25, 1), opacity .48s ease;
+}
+
+.dottie-truck-1 { width: 84%; }
+.dottie-truck-2 { width: 100%; }
+.dottie-truck-3 { width: 82%; }
+.dottie-truck-4 { width: 94%; }
+
+.dottie-truck-lane.is-away:not(:focus-within) .dottie-truck {
+    opacity: 0;
+    transform: translateX(var(--drive-start));
+}
+
+.dottie-truck img {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+}
+
+.dottie-truck-copy {
+    position: absolute;
+    inset: 9% 9% 27% 22%;
+    display: flex;
+    gap: .45em;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    text-shadow: 0 1px 5px #44232b, 0 1px 3px #44232b;
+    font-size: clamp(.78rem, 3.55cqw, 1.55rem);
+    line-height: 1.16;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.dottie-truck-copy strong {
+    font: 400 clamp(1.6rem, 11cqw, 5rem)/1 var(--font-script);
+    white-space: nowrap;
+}
+
+.dottie-truck-3 .dottie-truck-copy {
+    inset: 13% 25% 25% 4%;
+}
+
+.dottie-truck-4 .dottie-truck-copy {
+    inset: 28% 7% 33% 32%;
+    color: var(--dottie-ink);
+    text-shadow: 0 0 4px var(--card), 0 0 4px var(--card);
+}
+
+.dottie-journal-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: clamp(340px, 38vw, 550px);
+    display: grid;
+    place-items: center;
+    padding: 30px 18%;
+    background: #f1d8d1 url("v25/journal-paper.jpg") center / 43% auto repeat;
+}
+
+.dottie-journal-page-banner {
+    margin-bottom: 24px;
+}
+
+.dottie-journal-banner-center {
+    z-index: 1;
+    text-align: center;
+    min-width: 0;
+    pointer-events: none;
+}
+
+.dottie-journal-banner-center a {
+    pointer-events: auto;
+}
+
+.dottie-journal-title {
+    color: #a32d55;
+    font-size: clamp(2.5rem, 8vw, 7.3rem);
+    line-height: .9;
+    margin: 0 0 18px;
+    text-shadow: 0 0 12px var(--card);
+}
+
+.dottie-journal-title span {
+    display: block;
+    font-family: var(--font-script);
+    line-height: 1;
+}
+
+.dottie-magazine {
+    position: absolute;
+    height: auto;
+    width: clamp(72px, 15%, 210px);
+    box-shadow: 2px 4px 8px #553c393b;
+    transition: scale .2s, rotate .2s;
+}
+
+.dottie-magazine img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+a.dottie-magazine:hover {
+    scale: 1.07;
+    rotate: 3deg;
+}
+
+.dottie-magazine-1 { left: 3%; top: -4%; transform: rotate(-9deg); }
+.dottie-magazine-2 { left: 21%; top: -10%; transform: rotate(8deg); }
+.dottie-magazine-3 { right: 4%; top: -4%; transform: rotate(9deg); }
+.dottie-magazine-4 { right: 23%; top: -10%; transform: rotate(-8deg); }
+.dottie-magazine-5 { left: 1%; bottom: -16%; transform: rotate(7deg); }
+.dottie-magazine-6 { right: 2%; bottom: -14%; transform: rotate(-6deg); }
+.dottie-magazine-7 { left: 17%; bottom: -15%; transform: rotate(-5deg); }
+.dottie-magazine-8 { right: 18%; bottom: -14%; transform: rotate(5deg); }
+.dottie-magazine-9 { width: 12%; left: 1%; top: 39%; transform: rotate(-12deg); }
+.dottie-magazine-10 { width: 12%; right: 1%; top: 38%; transform: rotate(12deg); }
+
+.dottie-book-ribbon,
+.dottie-book-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(8px, 2vw, 24px);
+    text-align: center;
+}
+
+.dottie-book-ribbon img,
+.dottie-book-heading img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.dottie-book-heading img:last-child {
+    transform: scaleX(-1);
+}
+
+.dottie-flower-row {
+    position: relative;
+    min-width: 0;
+    pointer-events: none;
+}
+
+.dottie-flower-row-mirror {
+    transform: scaleX(-1);
+}
+
+.dottie-sparkle {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: clamp(7px, 2.1vw, 30px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, #fff 0 12%, #ffffe6ad 30%, transparent 68%);
+    animation: dottie-glimmer 3.8s ease-in-out infinite;
+    animation-delay: var(--delay);
+}
+
+.dottie-sparkle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: white;
+    clip-path: polygon(50% 0, 55% 40%, 80% 20%, 60% 45%, 100% 50%, 60% 55%, 80% 80%, 55% 60%, 50% 100%, 45% 60%, 20% 80%, 40% 55%, 0 50%, 40% 45%, 20% 20%, 45% 40%);
+}
+
+.dottie-book-ribbon:has(> a:is(:hover, :focus-visible)) .dottie-sparkle {
+    animation-duration: 1.55s;
+}
+
+@keyframes dottie-glimmer {
+    0%, 100% { opacity: .14; transform: translate(-50%, -50%) scale(.6); }
+    45%, 55% { opacity: .95; transform: translate(-50%, -50%) scale(1.15); }
+}
+
+.dottie-book-heading h1 {
+    font-size: clamp(1.8rem, 5vw, 4.35rem);
+}
+
+.dottie-book-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(220px, 2fr);
+    grid-template-rows: min-content minmax(0, 1fr);
+    align-items: start;
+    column-gap: clamp(14px, 3vw, 38px);
+}
+
+.dottie-book-controls,
+.dottie-book-results {
+    grid-column: 1;
+}
+
+.dottie-book-preview {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 12px;
+}
+
+.dottie-book-preview .dottie-empty {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.dottie-book-preview figure {
+    margin: 0;
+    min-width: 0;
+    border: 1px solid var(--dottie-pink);
+    background: var(--card);
+}
+
+.dottie-book-preview figure:only-of-type,
+.dottie-book-preview figure:not([hidden]):has(+ figure[hidden]),
+.dottie-book-preview figure[hidden] + figure:not([hidden]) {
+    grid-column: 1 / -1;
+    width: min(100%, 240px);
+}
+
+.dottie-book-preview img {
+    display: block;
+    height: auto;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: contain;
+}
+
+.dottie-book-preview [data-booking-figure="master"] img {
+    object-fit: cover;
+}
+
+.dottie-book-preview figcaption {
+    color: #a32d55;
+    border-top: 1px solid var(--line);
+    padding: 8px 10px;
+    overflow-wrap: anywhere;
+}
+
+.dottie-book-results .dottie-section {
+    margin-top: 8px;
+}
+
+.dottie-radio {
+    position: fixed;
+    z-index: 20;
+    left: clamp(8px, 2vw, 24px);
+    bottom: clamp(8px, 2vw, 24px);
+}
+
+.dottie-radio .dottie-radio-toggle {
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: .82rem;
+    letter-spacing: .07em;
+}
+
+.dottie-radio-disc {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--dottie-ink);
+    background: radial-gradient(circle at center, white 0 7%, #eb5284 8% 22%, #702647 25% 34%,
+        #9f3c61 35% 45%, #702647 47% 54%, #a34c70 56% 61%, #702647 63%);
+}
+
+.dottie-radio.is-playing .dottie-radio-disc {
+    animation: dottie-disc-spin 3s linear infinite;
+    background-image: linear-gradient(110deg, transparent 40%, #ffffff48, transparent 60%),
+        radial-gradient(circle at center, white 0 7%, #eb5284 8% 22%, #702647 25% 34%,
+            #9f3c61 35% 45%, #702647 47% 54%, #a34c70 56% 61%, #702647 63%);
+}
+
+@keyframes dottie-disc-spin {
+    to { transform: rotate(360deg); }
+}
+
+.dottie-radio-panel {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 8px);
+    width: min(330px, calc(100vw - 24px));
+    max-height: calc(100dvh - 70px);
+    overflow: auto;
+    display: grid;
+    gap: 10px;
+    border: 1px solid var(--dottie-pink);
+    background: var(--dottie-paper);
+    padding: 12px;
+    box-shadow: 0 5px 25px #70264724;
+    font-size: .875rem;
+}
+
+.dottie-radio-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--dottie-ink);
+}
+
+.dottie-radio .dottie-radio-close {
+    padding: 4px 12px;
+    font-size: 1.2rem;
+}
+
+.dottie-radio-panel label {
+    display: grid;
+    gap: 4px;
+}
+
+.dottie-radio-panel p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.dottie-radio-status:empty {
+    display: none;
+}
+
+.dottie-section {
+    margin-block: 36px;
+    scroll-margin-top: 20px;
+}
+
+.dottie-section h2 {
+    margin: 0 0 14px;
+    font-size: clamp(1.65rem, 3vw, 2.45rem);
+    letter-spacing: -.035em;
+}
+
+.dottie-section-heading,
+.dottie-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+}
+
+.dottie-section-heading {
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.dottie-section-heading :is(h2, h3) {
+    margin: 0;
+}
+
+.dottie-actions > form {
+    margin: 0;
+}
+
+.dottie-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    padding: clamp(12px, 2.2vw, 22px);
+    margin: 0 0 22px;
+    border: 1px solid var(--line);
+    background: var(--card);
+}
+
+.dottie-filter label:not(.dottie-check) {
+    display: grid;
+    gap: 5px;
+    flex: 1 1 135px;
+    min-width: 0;
+}
+
+.dottie-filter :is(input:not([type=hidden]), select) {
+    min-height: 44px;
+}
+
+.dottie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 16px;
+}
+
+.dottie-grid > :is(.card, .dottie-empty) {
+    margin: 0;
+}
+
+.dottie-empty {
+    padding: 18px 20px;
+    border-left: 2px solid var(--dottie-pink);
+    background: var(--card);
+    color: var(--text);
+}
+
+.dottie-card {
+    padding: clamp(16px, 2vw, 26px);
+    overflow-wrap: anywhere;
+}
+
+.dottie-card > :is(h2, h3):first-child {
+    margin-top: 0;
+}
+
+.dottie-portrait-card {
+    min-width: 0;
+    scroll-snap-align: start;
+    border: 1px solid var(--dottie-pink);
+    background: var(--card);
+}
+
+.dottie-portrait-link {
+    display: block;
+    position: relative;
+    color: white;
+    overflow: hidden;
+    aspect-ratio: 332 / 371;
+    text-decoration: none;
+}
+
+.dottie-portrait-link img,
+.dottie-portrait-initial {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .25s ease;
+}
+
+.dottie-portrait-initial {
+    display: grid;
+    place-items: center;
+    min-height: 110px;
+    color: #a32d55;
+    background: var(--soft);
+    font-size: clamp(2.4rem, 7vw, 5rem);
+}
+
+.dottie-portrait-link:is(:hover, :focus-visible) img {
+    transform: scale(1.04);
+}
+
+.dottie-portrait-label {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    overflow-wrap: anywhere;
+    padding: 24px 12px 9px;
+    background: linear-gradient(transparent, #46152cec 90%);
+    font-size: clamp(1.05rem, 2.4vw, 1.6rem);
+}
+
+.dottie-portrait-caption {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 10px 12px;
+    color: #a32d55;
+    font-size: .9rem;
+}
+
+html:has(.dottie-master-dialog[open]) {
+    overflow: hidden;
+}
+
+.dottie-master-dialog {
+    width: min(660px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--dottie-pink);
+    color: var(--text);
+    background: var(--dottie-paper);
+    overflow: auto;
+}
+
+.dottie-master-dialog::backdrop {
+    background: #44233475;
+}
+
+.dottie-master-dialog-panel {
+    padding: clamp(16px, 3vw, 25px);
+}
+
+.dottie-master-dialog-close {
+    display: flex;
+    justify-content: end;
+    margin: 0 0 14px;
+}
+
+.dottie-master-dialog-close button {
+    padding: 6px 12px;
+}
+
+.dottie-master-dialog-layout {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(16px, 3vw, 24px);
+}
+
+.dottie-master-dialog-layout > img {
+    width: 100%;
+    height: auto;
+    max-height: 285px;
+    object-fit: cover;
+    border: 1px solid var(--line);
+}
+
+.dottie-master-dialog-layout h2 {
+    margin: 0;
+    color: #a32d55;
+    font-size: clamp(1.55rem, 4vw, 2.45rem);
+    overflow-wrap: anywhere;
+}
+
+.dottie-master-dialog-layout p {
+    margin-block: 4px 12px;
+}
+
+.dottie-master-facts {
+    display: grid;
+    gap: 4px;
+    margin-block: 10px 18px;
+}
+
+.dottie-master-facts > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 6px;
+}
+
+.dottie-master-facts dd {
+    margin: 0;
+    color: #a32d55;
+}
+
+.dottie-profile {
+    display: grid;
+    grid-template-columns: minmax(0, 290px) minmax(0, 1fr);
+    gap: clamp(16px, 4vw, 48px);
+    align-items: center;
+    padding: clamp(16px, 3vw, 34px);
+    margin-block: 14px 28px;
+    background: var(--card);
+    border: 1px solid var(--line);
+}
+
+.dottie-profile > :is(img, .dottie-profile-initial) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border: 1px solid var(--line);
+}
+
+.dottie-profile .dottie-profile-initial {
+    display: grid;
+    place-items: center;
+    font-size: clamp(3rem, 10vw, 7rem);
+    background: var(--soft);
+    color: var(--dottie-ink);
+}
+
+.dottie-prose {
+    max-width: 72ch;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.dottie-schedule {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+}
+
+.dottie-schedule li {
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+}
+
+.dottie-gallery {
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+    margin-block: 14px;
+}
+
+.dottie-gallery figure {
+    min-width: 0;
+    margin: 0;
+}
+
+.dottie-gallery img {
+    display: block;
+    height: auto;
+    border: 1px solid var(--line);
+}
+
+.dottie-gallery figcaption {
+    margin-top: 6px;
+}
+
+.dottie-detail-list {
+    display: grid;
+    gap: 10px;
+}
+
+.dottie-detail-list > .dottie-detail {
+    margin: 0;
+}
+
+.dottie-detail {
+    padding: 0;
+}
+
+.dottie-detail > summary {
+    padding: 14px 18px;
+    font-size: 1.1rem;
+}
+
+.dottie-detail > summary .muted {
+    margin-left: .5em;
+    font-size: .9rem;
+}
+
+.dottie-detail-body {
+    padding: 4px 18px 18px;
+}
+
+.dottie-inline-detail {
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+}
+
+.dottie-inline-detail > summary {
+    padding-block: 4px;
+}
+
+.dottie-form {
+    margin-block: 12px 4px;
+}
+
+.dottie-form :is(.btn, .outline) {
+    align-self: start;
+}
+
+.dottie-form label.dottie-check,
+.dottie-day-form .dottie-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+}
+
+.dottie-day-form {
+    margin-bottom: 0;
+}
+
+.dottie-day-form > b {
+    flex-basis: 100%;
+    color: var(--accent);
+}
+
+.dottie-promo,
+.dottie-journal-feature,
+.dottie-visit {
+    border-top: 2px solid var(--dottie-pink);
+}
+
+.dottie-promo-price {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: baseline;
+}
+
+.dottie-promo-price strong {
+    font-size: 1.5rem;
+    color: var(--accent);
+}
+
+.dottie-journal-article {
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    margin-top: 16px;
+}
+
+.dottie-journal-article h4 {
+    margin: 8px 0 0;
+    color: var(--accent);
+}
+
+.dottie-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+    gap: 12px;
+}
+
+.dottie-metrics > div {
+    padding: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+}
+
+.dottie-metrics dd {
+    margin: 4px 0 0;
+    font-size: 1.5rem;
+    color: var(--accent);
+}
+
+.dottie-table {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 0 10px 6px;
+    border: 1px solid var(--line);
+    background: var(--card);
+}
+
+.dottie-table caption {
+    padding: 12px 10px;
+    text-align: left;
+    font-weight: bold;
+    color: var(--accent);
+}
+
+.dottie-table :is(td, th) {
+    min-width: 80px;
+}
+
+.dottie-table:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+    .dottie-profile {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dottie-catalog-portraits,
+    .dottie-master-mosaic,
+    .dottie-service-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dottie-master-edition {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        gap: 5px 16px;
+        flex-wrap: wrap;
+        align-items: center;
+        aspect-ratio: auto;
+        padding: 14px;
+    }
+
+    .dottie-master-edition .dottie-edition-number {
+        flex: 0 0 100%;
+    }
+
+    .dottie-master-edition h3 {
+        margin: 0;
+        font-size: clamp(29px, 8cqw, 42px);
+    }
+
+    .dottie-master-edition h3 img {
+        width: 100px;
+    }
+
+    .dottie-master-edition p {
+        margin: 0;
+        font-size: .9rem;
+        flex: 1 1 125px;
+    }
+
+    .dottie-service-tile {
+        padding-top: 0;
+    }
+
+    .dottie-service-tile h3 {
+        font-size: clamp(1.25rem, 6.3cqw, 2rem);
+    }
+
+    .dottie-services-editorial .dottie-center-action .btn {
+        min-width: 0;
+    }
+
+    .dottie-trucks {
+        width: 100%;
+    }
+
+    .dottie-book-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        row-gap: 12px;
+    }
+
+    .dottie-book-controls {
+        margin-bottom: 0;
+    }
+
+    .dottie-book-preview {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .dottie-journal-banner {
+        background-size: 80% auto;
+    }
+
+    .dottie-profile > :is(img, .dottie-profile-initial) {
+        width: min(100%, 225px);
+    }
+
+    .dottie-filter label:not(.dottie-check) {
+        flex-basis: min(155px, 100%);
+    }
+}
+
+@media (max-width: 480px) {
+    .dottie-master-dialog-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .dottie-master-dialog-layout > img {
+        width: min(100%, 180px);
+        max-height: 160px;
+        margin-inline: auto;
+    }
+
+    .dottie-book-heading h1 {
+        font-size: clamp(1.5rem, 6vw, 2.1rem);
+    }
+
+    .dottie-book-ribbon .btn {
+        padding: .6em .8em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dottie-portrait-link img,
+    .dottie-portrait-label,
+    .dottie-service-tile a img,
+    .dottie-truck {
+        transition: none;
+    }
+
+    .dottie-portrait-link:is(:hover, :focus-visible) img,
+    .dottie-service-tile a:is(:hover, :focus-visible) img,
+    .dottie-truck-lane.is-away:not(:focus-within) .dottie-truck {
+        transform: none;
+    }
+
+    .dottie-truck-lane.is-away:not(:focus-within) .dottie-truck {
+        opacity: 1;
+    }
+
+    .dottie-sparkle,
+    .dottie-radio.is-playing .dottie-radio-disc {
+        animation: none;
+    }
+
+    .dottie-sparkle {
+        opacity: .5;
+    }
+}
+
+@media (hover: none) {
+    .dottie-master-mosaic .dottie-portrait-label {
+        opacity: 1;
+        transform: none;
+    }
+}
