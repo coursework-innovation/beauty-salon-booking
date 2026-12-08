@@ -156,8 +156,9 @@ def service_list():
         services=services(),
         prices=_fetch_all(
             """
-            SELECT o.*, u.name AS master
+            SELECT o.*, u.name AS master, m.photo
             FROM offers(%s) o
+            JOIN masters m ON m.id = o.master_id
             JOIN users u ON u.id = o.master_id
             ORDER BY o.price, u.name
             """,
