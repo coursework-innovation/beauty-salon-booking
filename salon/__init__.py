@@ -50,10 +50,12 @@ def create_app():
     def conflict(error):
         constraint = error.diag.constraint_name
         app.logger.info("Отказ БД: %s", constraint)
-        message = (
-            "Это время уже занято. Выберите другой слот."
-            if constraint == "no_overlap"
-            else "Проверьте значения: запись уже существует или нарушена связь данных."
+        messages = {
+            "no_overlap": "Это время уже занято. Выберите другой слот.",
+            "no_client_overlap": visits.CLIENT_OVERLAP_MESSAGE,
+        }
+        message = messages.get(
+            constraint, "Проверьте значения: запись уже существует или нарушена связь данных."
         )
         return render_template("error.html", code=409, message=message), 409
 
