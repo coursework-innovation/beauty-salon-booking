@@ -2,6 +2,7 @@ from flask import Blueprint, abort, render_template, request
 from psycopg2.extras import RealDictCursor
 
 from .db import transaction
+from .dottie_journal import issues
 from .forms import money, now, number
 
 bp = Blueprint("public", __name__)
@@ -95,7 +96,7 @@ def current_promos():
 
 @bp.get("/")
 def home():
-    return render_template("home.html", **directory(), promos=current_promos())
+    return render_template("home.html", **directory(), promos=current_promos(), issues=issues.values())
 
 
 @bp.get("/masters")
@@ -182,6 +183,7 @@ def journal_materials():
     month = now().date().replace(day=1)
     return render_template(
         "journal.html",
+        issues=issues.values(),
         trends=_fetch_all(
             "SELECT * FROM trends WHERE month = %s ORDER BY id DESC",
             (month,),

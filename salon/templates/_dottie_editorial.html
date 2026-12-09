@@ -5,9 +5,6 @@
     ('Face care', 'facial care / cleansing / glow treatment', 'service-face.webp', 313, 430, ['Уход за лицом', 'Косметология'])
 ] %}
 
-{% set magazines = ['mag-1.jpg', 'mag-2.webp', 'mag-3.jpg', 'mag-4.webp', 'mag-5.jpg',
-                    'mag-6.jpg', 'mag-7.jpg', 'mag-8.jpg', 'mag-9.jpg', 'mag-10.webp'] %}
-
 {% macro service_art(service) -%}
     {%- set label = (service.category | default('') ~ ' ' ~ service.name)|lower -%}
     {%- if 'ногт' in label or 'маникюр' in label or 'педикюр' in label or 'гель-лак' in label or 'nail' in label -%}

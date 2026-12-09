@@ -1,4 +1,45 @@
 {% extends "_dottie_page.html" %}
+{% from "dottie-controls.html" import booking_label %}
+{% from "_service_art.html" import service_art %}
+
+{% macro offer_card(promo) %}
+{% set art = service_art.get(promo.service) %}
+{% set standard_title = promo.service ~ ' со скидкой ' ~ promo.discount ~ '%' %}
+{% set title = promo.service if promo.title == standard_title else promo.title %}
+<article class="offer-card" id="promo-{{ promo.id }}">
+    <div class="offer-copy">
+        <h2 class="offer-title">{{ title }}</h2>
+        {% if title != promo.service or promo.master %}
+        <p class="offer-service">{{ promo.service if title != promo.service else '' }}{% if promo.master and title != promo.service %} · {% endif %}{{ promo.master or '' }}</p>
+        {% endif %}
+        <p class="offer-price">
+            <del>{{ promo.original|rub }} ₽</del>
+            <strong>{% if promo.varies %}от {% endif %}{{ promo.price|rub }} ₽</strong>
+        </p>
+        <p class="offer-period">
+            <time datetime="{{ promo.begins.isoformat() }}">{{ promo.begins.strftime('%d.%m.%Y') }}</time> —
+            <time datetime="{{ promo.ends.isoformat() }}">{{ promo.ends.strftime('%d.%m.%Y') }}</time>
+        </p>
+        {% set booking = {'service': promo.service_id, 'master': promo.master_id} if promo.master_id else {'service': promo.service_id} %}
+        {% if not g.user or g.user.role != 'master' %}<a class="btn dottie-pink-button" href="/book?{{ booking|urlencode }}">{{ booking_label('Выбрать время') }} ↗</a>{% endif %}
+    </div>
+    <div class="offer-visual">
+        <figure class="offer-picture dottie-stamp">
+            {% if art %}
+            <img src="{{ url_for('static', filename='dottie/services/' ~ art[0]) }}" alt="{{ art[1] }}">
+            {% else %}
+            <img src="{{ url_for('static', filename='dottie/v25/our-services.webp') }}" alt="">
+            {% endif %}
+        </figure>
+        <span class="offer-discount">−{{ promo.discount }}%</span>
+    </div>
+</article>
+{% endmacro %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='dottie/promotions.css') }}">
+{% endblock %}
 
 {% block title %}Акции — Dottie{% endblock %}
 
@@ -11,23 +52,9 @@
 </header>
 
 {% if promos %}
-<div class="dottie-grid">
+<div class="offer-list">
     {% for promo in promos %}
-    <article class="card dottie-card dottie-promo" id="promo-{{ promo.id }}">
-        <span class="badge">−{{ promo.discount }}%</span>
-        <h2>{{ promo.title }}</h2>
-        <p>{{ promo.service }}{% if promo.master %} · {{ promo.master }}{% endif %}</p>
-        <p class="dottie-promo-price">
-            <del>{{ promo.original|rub }} ₽</del>
-            <strong>{% if promo.varies %}от {% endif %}{{ promo.price|rub }} ₽</strong>
-        </p>
-        <p class="muted">
-            <time datetime="{{ promo.begins.isoformat() }}">{{ promo.begins.strftime('%d.%m.%Y') }}</time> —
-            <time datetime="{{ promo.ends.isoformat() }}">{{ promo.ends.strftime('%d.%m.%Y') }}</time>
-        </p>
-        {% set booking = {'service': promo.service_id, 'master': promo.master_id} if promo.master_id else {'service': promo.service_id} %}
-        <a class="btn dottie-pink-button" href="/book?{{ booking|urlencode }}">Выбрать время ↗</a>
-    </article>
+    {{ offer_card(promo) }}
     {% endfor %}
 </div>
 {% else %}

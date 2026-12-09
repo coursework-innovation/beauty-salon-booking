@@ -1,11 +1,12 @@
 ﻿import logging
 import os
+from pathlib import Path
 
 from flask import Flask, render_template
 from psycopg2 import IntegrityError
 from werkzeug.exceptions import HTTPException
 
-from . import auth, db, manage, public, visits
+from . import auth, db, dottie_journal, dottie_radio, manage, public, visits
 from .forms import now
 from .seed import seed
 
@@ -18,11 +19,15 @@ def create_app():
     if len(app.secret_key) < 32:
         raise RuntimeError("Установите SECRET_KEY длиной не менее 32 символов.")
 
+    instance = Path(app.instance_path)
     app.config.update(
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SECURE=os.getenv("HTTPS_COOKIES") == "1",
         MAX_CONTENT_LENGTH=128 * 1024,
+        DOTTIE_JOURNAL_DIRECTORY=instance / "journal-issues",
+        DOTTIE_JOURNAL_CACHE=instance / "journal-cache",
+        DOTTIE_RADIO_DIRECTORY=instance / "radio",
     )
 
     app.cli.add_command(seed)
@@ -30,6 +35,8 @@ def create_app():
     app.register_blueprint(public.bp)
     app.register_blueprint(visits.bp)
     app.register_blueprint(manage.bp)
+    app.register_blueprint(dottie_journal.bp)
+    app.register_blueprint(dottie_radio.bp)
     app.before_request(auth.load_identity)
     app.jinja_env.globals.update(
         csrf=auth.csrf, today=lambda: now().date(),

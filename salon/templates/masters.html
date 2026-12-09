@@ -1,4 +1,5 @@
 {% extends "_dottie_page.html" %}
+{% from "dottie-controls.html" import budget_field %}
 {% from "parts.html" import service_select %}
 {% from "_dottie_masters.html" import dialog, portrait %}
 
@@ -15,10 +16,7 @@
 <form class="dottie-filter" method="get" action="/masters" aria-label="Фильтры каталога">
     <label>Имя или специализация <input name="q" type="search" value="{{ q }}"></label>
     <label>Услуга {{ service_select(services, service) }}</label>
-    <label>Бюджет до, ₽
-        <input name="budget" type="number" min="0" max="99999999.99" step="0.01"
-               value="{{ budget }}" placeholder="Любой" inputmode="decimal">
-    </label>
+    {{ budget_field(budget) }}
     <label>Сортировка
         <select name="sort">
             <option value="rating"{% if sort == 'rating' %} selected{% endif %}>По рейтингу</option>

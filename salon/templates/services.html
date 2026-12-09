@@ -1,5 +1,12 @@
 {% extends "_dottie_page.html" %}
+{% from "dottie-controls.html" import booking_label %}
 {% from "parts.html" import cost %}
+{% from "_service_art.html" import service_art %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='dottie/services.css') }}">
+{% endblock %}
 
 {% block title %}Услуги — Dottie{% endblock %}
 
@@ -14,12 +21,26 @@
 {% for category in services|groupby('category') %}
 <section class="dottie-section" id="service-group-{{ category.list[0].id }}">
     <h2>{{ category.grouper }}</h2>
-    <div class="dottie-detail-list">
+    <div class="dottie-detail-list service-catalog">
         {% for service in category.list %}
-        <details class="card dottie-detail">
+        {% set image = service_art.get(service.name) %}
+        <details class="card dottie-detail{% if image %} service-with-art{% endif %}">
             <summary>
-                <strong>{{ service.name }}</strong>
-                <span class="muted">{{ service.duration }} мин · базовая цена {{ service.price|rub }} ₽</span>
+                <span class="service-heading">
+                    <strong>{{ service.name }}</strong>
+                    <span class="service-meta">{{ service.duration }} мин · {{ service.price|rub }} ₽</span>
+                    <span class="service-choose">Выбрать мастера</span>
+                </span>
+                {% if image %}
+                <span class="service-sparkles" aria-hidden="true">
+                    <span class="dottie-sparkle"></span>
+                    <span class="dottie-sparkle"></span>
+                    <span class="dottie-sparkle"></span>
+                </span>
+                <span class="service-illustration dottie-stamp">
+                    <img src="{{ url_for('static', filename='dottie/services/' ~ image[0]) }}" alt="{{ image[1] }}">
+                </span>
+                {% endif %}
             </summary>
             <div class="dottie-detail-body">
                 {% for offer in prices if offer.service_id == service.id %}
@@ -34,7 +55,7 @@
                     </a>
                     <div class="dottie-actions">
                         <span>{{ cost(offer) }}</span>
-                        <a href="/book?{{ {'master': offer.master_id, 'service': service.id}|urlencode }}">Записаться ↗</a>
+                        {% if not g.user or g.user.role != 'master' %}<a href="/book?{{ {'master': offer.master_id, 'service': service.id}|urlencode }}">{{ booking_label() }} ↗</a>{% endif %}
                     </div>
                 </div>
                 {% else %}

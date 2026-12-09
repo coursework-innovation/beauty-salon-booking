@@ -105,9 +105,29 @@
     <h1>{{ 'Управление салоном' if admin else 'Настройки мастера' }}</h1>
     <nav class="dottie-actions" aria-label="Разделы управления">
         <a href="/cabinet">Календарь</a>
+        {% if admin %}<a class="btn" href="/book">Записать ↗</a>{% endif %}
         <a href="/manage/stats">Статистика</a>
     </nav>
 </header>
+
+{% if admin %}
+<section class="dottie-actions" id="site-music" aria-label="Музыка сайта">
+    <button class="outline" type="button" data-radio-open>Сменить музыку</button>
+    <dialog class="site-music-dialog" data-radio-settings aria-labelledby="site-music-title">
+        <form method="dialog" class="site-music-close">
+            <button class="outline" type="submit" aria-label="Закрыть настройки музыки">×</button>
+        </form>
+        <h2 id="site-music-title">Музыка сайта</h2>
+        <form class="form dottie-form" method="post" action="{{ url_for('dottie_radio.update') }}" enctype="multipart/form-data">
+            {{ token() }}
+            <label>Общий трек (MP3 или WAV, до 12 МБ)
+                <input type="file" name="track" accept=".mp3,.wav,audio/mpeg,audio/wav" required>
+            </label>
+            {{ save('Заменить трек') }}
+        </form>
+    </dialog>
+</section>
+{% endif %}
 
 {% if admin and staff %}
 <form class="dottie-filter" method="get" action="/manage" aria-label="Выбор мастера">

@@ -35,31 +35,34 @@
 
 (() => {
     const lanes = document.querySelectorAll('[data-dottie-trucks] .dottie-truck-lane');
-    if (!lanes.length || !('IntersectionObserver' in window)) {
+    if (!lanes.length) {
         return;
     }
 
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const observer = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-            entry.target.classList.toggle('is-away', entry.intersectionRatio < 0.3);
-        }
-    }, {threshold: [0, 0.3]});
+    let frame = 0;
 
     function syncMotion() {
-        observer.disconnect();
+        frame = 0;
         for (const lane of lanes) {
-            const bounds = lane.getBoundingClientRect();
-            lane.classList.toggle('is-away', !motion.matches &&
-                (bounds.bottom <= 0 || bounds.top >= innerHeight));
-            if (!motion.matches) {
-                observer.observe(lane);
-            }
+            const {top, bottom, height} = lane.getBoundingClientRect();
+            const visible = Math.min(bottom, innerHeight) - Math.max(top, 0);
+            const outside = !motion.matches && visible < height * 0.3;
+            lane.classList.toggle('is-away', outside);
+            lane.classList.toggle('is-passed', outside && top < 0);
+        }
+    }
+
+    function scheduleMotion() {
+        if (!frame) {
+            frame = requestAnimationFrame(syncMotion);
         }
     }
 
     syncMotion();
-    motion.addEventListener('change', syncMotion);
+    window.addEventListener('scroll', scheduleMotion, {passive: true});
+    window.addEventListener('resize', scheduleMotion);
+    motion.addEventListener('change', scheduleMotion);
 })();
 
 (() => {
@@ -106,86 +109,4 @@
         filter.addEventListener('change', render);
     }
     render();
-})();
-
-(() => {
-    const radio = document.querySelector('[data-dottie-radio]');
-    if (!radio) {
-        return;
-    }
-
-    const toggle = radio.querySelector('.dottie-radio-toggle');
-    const panel = radio.querySelector('.dottie-radio-panel');
-    const dismiss = radio.querySelector('.dottie-radio-close');
-    const button = radio.querySelector('.dottie-radio-play');
-    const audio = radio.querySelector('audio');
-    const volume = radio.querySelector('input[type="range"]');
-    const file = radio.querySelector('input[type="file"]');
-    const title = radio.querySelector('[data-radio-title]');
-    const status = radio.querySelector('.dottie-radio-status');
-    let localUrl;
-
-    function updateVolume() {
-        audio.volume = Number(volume.value) / 100;
-    }
-
-    function updatePlayback() {
-        const playing = !audio.paused && !audio.ended;
-        radio.classList.toggle('is-playing', playing);
-        button.textContent = playing ? 'Пауза Ⅱ' : 'Слушать ▶';
-        button.setAttribute('aria-pressed', String(playing));
-    }
-
-    function closeRadio() {
-        panel.hidden = true;
-        toggle.setAttribute('aria-expanded', 'false');
-        audio.pause();
-        toggle.focus();
-    }
-
-    toggle.addEventListener('click', () => {
-        if (panel.hidden) {
-            panel.hidden = false;
-            toggle.setAttribute('aria-expanded', 'true');
-        } else {
-            closeRadio();
-        }
-    });
-    dismiss.addEventListener('click', closeRadio);
-    radio.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !panel.hidden) {
-            closeRadio();
-        }
-    });
-    button.addEventListener('click', async () => {
-        if (!audio.paused) {
-            audio.pause();
-            return;
-        }
-        try {
-            await audio.play();
-            status.textContent = '';
-        } catch {
-            status.textContent = 'Не удалось воспроизвести запись. Можно выбрать другой аудиофайл.';
-        }
-    });
-    file.addEventListener('change', () => {
-        const choice = file.files[0];
-        if (!choice) {
-            return;
-        }
-        audio.pause();
-        if (localUrl) {
-            URL.revokeObjectURL(localUrl);
-        }
-        localUrl = URL.createObjectURL(choice);
-        audio.src = localUrl;
-        title.textContent = choice.name;
-        status.textContent = 'Файл выбран. Нажми «Слушать».';
-    });
-    volume.addEventListener('input', updateVolume);
-    for (const event of ['play', 'pause', 'ended']) {
-        audio.addEventListener(event, updatePlayback);
-    }
-    updateVolume();
 })();
