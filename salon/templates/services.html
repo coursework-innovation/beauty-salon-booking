@@ -1,5 +1,6 @@
 {% extends "_dottie_page.html" %}
-{% from "parts.html" import cost %}
+{% from "parts.html" import booking_link, cost with context %}
+{% from "_dottie_editorial.html" import service_thumbnail %}
 
 {% block title %}Услуги — Dottie{% endblock %}
 
@@ -16,18 +17,28 @@
     <h2>{{ category.grouper }}</h2>
     <div class="dottie-detail-list">
         {% for service in category.list %}
-        <details class="card dottie-detail">
+        <details class="card dottie-detail dottie-service-detail">
             <summary>
-                <strong>{{ service.name }}</strong>
-                <span class="muted">{{ service.duration }} мин · базовая цена {{ service.price|rub }} ₽</span>
+                {{ service_thumbnail(service.name, service.category) }}
+                <span>
+                    <strong>{{ service.name }}</strong>
+                    <span class="muted">{{ service.duration }} мин · базовая цена {{ service.price|rub }} ₽</span>
+                </span>
             </summary>
             <div class="dottie-detail-body">
                 {% for offer in prices if offer.service_id == service.id %}
                 <div class="row">
-                    <a href="/masters/{{ offer.master_id }}">{{ offer.master }}</a>
+                    <a class="dottie-service-master" href="/masters/{{ offer.master_id }}">
+                        {% if offer.photo %}
+                        <img src="{{ offer.photo }}" alt="" width="44" height="44" loading="lazy">
+                        {% else %}
+                        <span class="dottie-service-master-initial" aria-hidden="true">{{ offer.master[:1] }}</span>
+                        {% endif %}
+                        {{ offer.master }}
+                    </a>
                     <div class="dottie-actions">
                         <span>{{ cost(offer) }}</span>
-                        <a href="/book?{{ {'master': offer.master_id, 'service': service.id}|urlencode }}">Записаться ↗</a>
+                        {{ booking_link('/book?' ~ ({'master': offer.master_id, 'service': service.id}|urlencode)) }}
                     </div>
                 </div>
                 {% else %}

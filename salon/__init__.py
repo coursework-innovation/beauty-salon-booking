@@ -31,7 +31,10 @@ def create_app():
     app.register_blueprint(visits.bp)
     app.register_blueprint(manage.bp)
     app.before_request(auth.load_identity)
-    app.jinja_env.globals.update(csrf=auth.csrf, today=lambda: now().date())
+    app.jinja_env.globals.update(
+        csrf=auth.csrf, today=lambda: now().date(),
+        first_visit_discount=visits.FIRST_VISIT_DISCOUNT,
+    )
     app.jinja_env.filters["rub"] = (
         lambda n: f"{n:,.2f}".replace(",", " ")
         .rstrip("0")
@@ -50,10 +53,12 @@ def create_app():
     def conflict(error):
         constraint = error.diag.constraint_name
         app.logger.info("Отказ БД: %s", constraint)
-        message = (
-            "Это время уже занято. Выберите другой слот."
-            if constraint == "no_overlap"
-            else "Проверьте значения: запись уже существует или нарушена связь данных."
+        messages = {
+            "no_overlap": "Это время уже занято. Выберите другой слот.",
+            "no_client_overlap": visits.CLIENT_OVERLAP_MESSAGE,
+        }
+        message = messages.get(
+            constraint, "Проверьте значения: запись уже существует или нарушена связь данных."
         )
         return render_template("error.html", code=409, message=message), 409
 

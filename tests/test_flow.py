@@ -45,7 +45,10 @@ class SalonFlow(unittest.TestCase):
             raise RuntimeError("The demo seed failed on beauty_ci.") from result.exception
 
         cls.accounts = dict(rows("SELECT split_part(email, '@', 1), id FROM users"))
-        cls.gel = rows("SELECT id FROM services WHERE name='Гель-лак'")[0][0]
+        services = rows("SELECT id FROM services WHERE name = %s", ("Наращивание",))
+        if not services:
+            raise RuntimeError("Demo seed did not create the Наращивание service.")
+        cls.extensions = services[0][0]
 
     def form(self, browser, fields):
         self.assertEqual(browser.get("/login").status_code, 200)
@@ -65,11 +68,23 @@ class SalonFlow(unittest.TestCase):
         )
         return browser
 
-    def booking(self, date, starts):
+    def booking(self, date, starts, master="anna"):
         return {
-            "master": self.accounts["anna"], "service": self.gel,
+            "master": self.accounts[master], "service": self.extensions,
             "day": date.isoformat(), "time": starts,
         }
+
+    def submit_concurrently(self, requests):
+        submissions = [(browser, self.form(browser, fields)) for browser, fields in requests]
+        barrier = Barrier(len(submissions), timeout=10)
+
+        def reserve(submission):
+            browser, data = submission
+            barrier.wait()
+            return browser.post("/visits", data=data).status_code
+
+        with ThreadPoolExecutor(max_workers=len(submissions)) as pool:
+            return list(pool.map(reserve, submissions))
 
     def test_calendar_competition(self):
         date = self.current.date() + timedelta(days=1)
@@ -79,16 +94,9 @@ class SalonFlow(unittest.TestCase):
             page = browser.get("/book", query_string=payload)
             self.assertEqual(page.status_code, 200)
             self.assertIn('name="time" value="11:00"', page.get_data(as_text=True))
-        submissions = [(browser, self.form(browser, {**payload, "price": "1"})) for browser in browsers]
-        barrier = Barrier(2, timeout=10)
-
-        def reserve(submission):
-            browser, data = submission
-            barrier.wait()
-            return browser.post("/visits", data=data).status_code
-
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            statuses = list(pool.map(reserve, submissions))
+        statuses = self.submit_concurrently(
+            [(browser, {**payload, "price": "1"}) for browser in browsers]
+        )
         self.assertCountEqual(statuses, (303, 409))
 
         starts = datetime.combine(date, time(11))
@@ -104,6 +112,39 @@ class SalonFlow(unittest.TestCase):
         losing_browser = browsers[statuses.index(409)]
         self.post(losing_browser, "/visits", 409, **self.booking(date, "11:30"))
 
+    def test_client_cannot_book_overlapping_visits_with_different_masters(self):
+        date = self.current.date() + timedelta(days=3)
+        customer = self.login("ivan")
+        admin = self.login("admin")
+        client_id = self.accounts["ivan"]
+        with_anna = self.booking(date, "11:00")
+        with_olga = self.booking(date, "11:00", master="olga")
+
+        statuses = self.submit_concurrently(
+            [(customer, with_anna), (admin, {**with_olga, "client": client_id})]
+        )
+        self.assertCountEqual(statuses, (303, 409))
+
+        winner, other_master = ("anna", "olga") if statuses[0] == 303 else ("olga", "anna")
+        starts = datetime.combine(date, time(11))
+        ends = starts + timedelta(hours=1)
+        self.assertEqual(
+            rows(
+                "SELECT master_id, starts, ends FROM visits WHERE client_id = %s AND starts = %s",
+                (client_id, starts),
+            ),
+            [(self.accounts[winner], starts, ends)],
+        )
+
+        overlapping = self.booking(date, "11:30", master=other_master)
+        page = customer.get("/book", query_string=overlapping)
+        self.assertEqual(page.status_code, 200)
+        html = page.get_data(as_text=True)
+        self.assertNotIn('name="time" value="11:30"', html)
+        self.assertIn('name="time" value="12:00"', html)
+        self.post(admin, "/visits", 409, **overlapping, client=client_id)
+        self.post(customer, "/visits", 303, **self.booking(date, "12:00", master=other_master))
+
     def test_roles_and_ownership(self):
         guest = self.app.test_client()
         request = guest.get("/book")
@@ -118,7 +159,7 @@ class SalonFlow(unittest.TestCase):
         self.assertEqual(customer.get("/manage").status_code, 403)
         self.assertEqual(master.get("/manage").status_code, 200)
         self.assertEqual(admin.get("/manage").status_code, 200)
-        self.post(master, "/manage/tariffs", 403, master=self.accounts["olga"], service=self.gel, price="0")
+        self.post(master, "/manage/tariffs", 403, master=self.accounts["olga"], service=self.extensions, price="0")
         self.post(master, "/manage/trends", 403)
 
         date = self.current.date() + timedelta(days=2)

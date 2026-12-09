@@ -308,30 +308,21 @@ body:has(.dottie-cover-v25) .container {
 }
 
 .dottie-truck-lane {
-    --drive-start: 120%;
     display: flow-root;
     margin-bottom: 12px;
-}
-
-.dottie-truck-lane-left {
-    --drive-start: -120%;
 }
 
 .dottie-truck {
     display: block;
     position: relative;
+    width: 84%;
     margin-inline: auto;
     transition: transform .65s cubic-bezier(.2, .7, .25, 1), opacity .48s ease;
 }
 
-.dottie-truck-1 { width: 84%; }
-.dottie-truck-2 { width: 100%; }
-.dottie-truck-3 { width: 82%; }
-.dottie-truck-4 { width: 94%; }
-
 .dottie-truck-lane.is-away:not(:focus-within) .dottie-truck {
     opacity: 0;
-    transform: translateX(var(--drive-start));
+    transform: translateX(-120%);
 }
 
 .dottie-truck img {
@@ -343,7 +334,7 @@ body:has(.dottie-cover-v25) .container {
 
 .dottie-truck-copy {
     position: absolute;
-    inset: 9% 9% 27% 22%;
+    inset: 8% 5% 27% 20%;
     display: flex;
     gap: .45em;
     justify-content: center;
@@ -352,34 +343,25 @@ body:has(.dottie-cover-v25) .container {
     text-shadow: 0 1px 5px #44232b, 0 1px 3px #44232b;
     font-size: clamp(.78rem, 3.55cqw, 1.55rem);
     line-height: 1.16;
-    text-align: center;
-    overflow-wrap: anywhere;
+    text-align: left;
+    font-family: var(--font-text);
 }
 
 .dottie-truck-copy strong {
-    font: 400 clamp(1.6rem, 11cqw, 5rem)/1 var(--font-script);
+    font: italic 400 clamp(1.5rem, 11.8cqw, 5.6rem)/1 var(--font-script);
     white-space: nowrap;
-}
-
-.dottie-truck-3 .dottie-truck-copy {
-    inset: 13% 25% 25% 4%;
-}
-
-.dottie-truck-4 .dottie-truck-copy {
-    inset: 28% 7% 33% 32%;
-    color: var(--dottie-ink);
-    text-shadow: 0 0 4px var(--card), 0 0 4px var(--card);
 }
 
 .dottie-journal-banner {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    min-height: clamp(340px, 38vw, 550px);
+    min-height: clamp(340px, 47vw, 600px);
+    aspect-ratio: 16 / 10;
     display: grid;
     place-items: center;
     padding: 30px 18%;
-    background: #f1d8d1 url("v25/journal-paper.jpg") center / 43% auto repeat;
+    background: #f1d8d1 url("v25/journal-paper.jpg") center / 45% auto repeat;
 }
 
 .dottie-journal-page-banner {
@@ -398,7 +380,7 @@ body:has(.dottie-cover-v25) .container {
 }
 
 .dottie-journal-title {
-    color: #a32d55;
+    color: #d93873;
     font-size: clamp(2.5rem, 8vw, 7.3rem);
     line-height: .9;
     margin: 0 0 18px;
@@ -408,6 +390,7 @@ body:has(.dottie-cover-v25) .container {
 .dottie-journal-title span {
     display: block;
     font-family: var(--font-script);
+    font-size: 1.15em;
     line-height: 1;
 }
 
@@ -430,16 +413,83 @@ a.dottie-magazine:hover {
     rotate: 3deg;
 }
 
-.dottie-magazine-1 { left: 3%; top: -4%; transform: rotate(-9deg); }
-.dottie-magazine-2 { left: 21%; top: -10%; transform: rotate(8deg); }
-.dottie-magazine-3 { right: 4%; top: -4%; transform: rotate(9deg); }
-.dottie-magazine-4 { right: 23%; top: -10%; transform: rotate(-8deg); }
-.dottie-magazine-5 { left: 1%; bottom: -16%; transform: rotate(7deg); }
-.dottie-magazine-6 { right: 2%; bottom: -14%; transform: rotate(-6deg); }
-.dottie-magazine-7 { left: 17%; bottom: -15%; transform: rotate(-5deg); }
-.dottie-magazine-8 { right: 18%; bottom: -14%; transform: rotate(5deg); }
-.dottie-magazine-9 { width: 12%; left: 1%; top: 39%; transform: rotate(-12deg); }
-.dottie-magazine-10 { width: 12%; right: 1%; top: 38%; transform: rotate(12deg); }
+.dottie-magazine-1 { width: 16%; left: 3%; top: 3%; transform: rotate(-9deg); }
+.dottie-magazine-2 { left: 21%; top: -2%; transform: rotate(8deg); }
+.dottie-magazine-3 { width: 16%; right: 4%; top: 4%; transform: rotate(9deg); }
+.dottie-magazine-4 { width: 14%; right: 23%; top: -4%; transform: rotate(-8deg); }
+.dottie-magazine-5 { left: 1%; bottom: 4%; transform: rotate(7deg); }
+.dottie-magazine-6 { width: 16%; right: 1%; bottom: 3%; transform: rotate(-6deg); }
+.dottie-magazine-7 { width: 23%; left: 17%; bottom: -3%; transform: rotate(-5deg); }
+.dottie-magazine-8 { width: 24%; right: 18%; bottom: -3%; transform: rotate(5deg); }
+.dottie-magazine-9 { width: 12%; left: 2%; top: 35%; transform: rotate(-12deg); }
+.dottie-magazine-10 { width: 12%; right: 2%; top: 35%; transform: rotate(12deg); }
+
+.dottie-journal-strip {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(105px, 17vw, 180px);
+    gap: clamp(10px, 2vw, 22px);
+    margin: 0;
+    padding: 8px 8px 16px;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+}
+
+.dottie-journal-strip li {
+    scroll-snap-align: start;
+}
+
+.dottie-journal-issue {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    padding: 0;
+    border: 1px solid var(--line);
+    background: var(--card);
+}
+
+.dottie-journal-issue img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dottie-issue-dialog {
+    width: min(620px, 92vw);
+    max-height: 92dvh;
+    border: 1px solid var(--line);
+    background: var(--dottie-paper);
+    color: var(--text);
+}
+
+.dottie-issue-dialog::backdrop {
+    background: #33212ccb;
+}
+
+.dottie-issue-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 12px;
+}
+
+.dottie-issue-controls h2 {
+    margin: 0;
+}
+
+.dottie-issue-dialog img {
+    display: block;
+    max-height: 70dvh;
+    margin: 0 auto 12px;
+    object-fit: contain;
+}
+
+.dottie-journal-publish {
+    margin-top: 20px;
+}
 
 .dottie-book-ribbon,
 .dottie-book-heading {
@@ -568,82 +618,6 @@ a.dottie-magazine:hover {
     margin-top: 8px;
 }
 
-.dottie-radio {
-    position: fixed;
-    z-index: 20;
-    left: clamp(8px, 2vw, 24px);
-    bottom: clamp(8px, 2vw, 24px);
-}
-
-.dottie-radio .dottie-radio-toggle {
-    min-height: 44px;
-    padding: 6px 12px;
-    font-size: .82rem;
-    letter-spacing: .07em;
-}
-
-.dottie-radio-disc {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    border: 1px solid var(--dottie-ink);
-    background: radial-gradient(circle at center, white 0 7%, #eb5284 8% 22%, #702647 25% 34%,
-        #9f3c61 35% 45%, #702647 47% 54%, #a34c70 56% 61%, #702647 63%);
-}
-
-.dottie-radio.is-playing .dottie-radio-disc {
-    animation: dottie-disc-spin 3s linear infinite;
-    background-image: linear-gradient(110deg, transparent 40%, #ffffff48, transparent 60%),
-        radial-gradient(circle at center, white 0 7%, #eb5284 8% 22%, #702647 25% 34%,
-            #9f3c61 35% 45%, #702647 47% 54%, #a34c70 56% 61%, #702647 63%);
-}
-
-@keyframes dottie-disc-spin {
-    to { transform: rotate(360deg); }
-}
-
-.dottie-radio-panel {
-    position: absolute;
-    left: 0;
-    bottom: calc(100% + 8px);
-    width: min(330px, calc(100vw - 24px));
-    max-height: calc(100dvh - 70px);
-    overflow: auto;
-    display: grid;
-    gap: 10px;
-    border: 1px solid var(--dottie-pink);
-    background: var(--dottie-paper);
-    padding: 12px;
-    box-shadow: 0 5px 25px #70264724;
-    font-size: .875rem;
-}
-
-.dottie-radio-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: var(--dottie-ink);
-}
-
-.dottie-radio .dottie-radio-close {
-    padding: 4px 12px;
-    font-size: 1.2rem;
-}
-
-.dottie-radio-panel label {
-    display: grid;
-    gap: 4px;
-}
-
-.dottie-radio-panel p {
-    margin: 0;
-    overflow-wrap: anywhere;
-}
-
-.dottie-radio-status:empty {
-    display: none;
-}
-
 .dottie-section {
     margin-block: 36px;
     scroll-margin-top: 20px;
@@ -687,7 +661,7 @@ a.dottie-magazine:hover {
     background: var(--card);
 }
 
-.dottie-filter label:not(.dottie-check) {
+.dottie-filter > :is(label:not(.dottie-check), .dottie-budget-field) {
     display: grid;
     gap: 5px;
     flex: 1 1 135px;
@@ -955,6 +929,89 @@ html:has(.dottie-master-dialog[open]) {
     padding: 4px 18px 18px;
 }
 
+.dottie-service-master {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    min-width: 0;
+}
+
+.dottie-service-detail > summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+}
+
+.dottie-service-detail > summary .muted {
+    display: block;
+    margin: 0;
+}
+
+.dottie-service-thumbnail {
+    display: block;
+    width: clamp(46px, 12vw, 66px);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+.dottie-visit .dottie-service-thumbnail {
+    flex: none;
+}
+
+.dottie-visit .dottie-service-thumbnail + h3 {
+    flex: 1 1 8rem;
+}
+
+.dottie-budget {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 4px;
+}
+
+.dottie-filter .dottie-budget input {
+    width: 100%;
+}
+
+.dottie-budget-buttons {
+    display: flex;
+    gap: 4px;
+}
+
+.dottie-budget-buttons button {
+    min-width: 36px;
+    padding-inline: 6px;
+}
+
+.dottie-promo:target {
+    outline: 2px solid var(--dottie-pink);
+    outline-offset: 3px;
+}
+
+.dottie-service-master img,
+.dottie-service-master-initial {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 6px;
+}
+
+.dottie-service-master img {
+    object-fit: cover;
+}
+
+.dottie-service-master-initial {
+    display: grid;
+    place-items: center;
+    background: var(--card);
+    border: 1px solid var(--line);
+    font-weight: 700;
+}
+
 .dottie-inline-detail {
     padding: 10px 0;
     border-top: 1px solid var(--line);
@@ -1132,6 +1189,8 @@ html:has(.dottie-master-dialog[open]) {
     }
 
     .dottie-journal-banner {
+        min-height: 520px;
+        aspect-ratio: auto;
         background-size: 80% auto;
     }
 
@@ -1139,12 +1198,16 @@ html:has(.dottie-master-dialog[open]) {
         width: min(100%, 225px);
     }
 
-    .dottie-filter label:not(.dottie-check) {
+    .dottie-filter > :is(label:not(.dottie-check), .dottie-budget-field) {
         flex-basis: min(155px, 100%);
     }
 }
 
 @media (max-width: 480px) {
+    .dottie-filter > .dottie-budget-field {
+        flex-basis: 100%;
+    }
+
     .dottie-master-dialog-layout {
         grid-template-columns: 1fr;
     }
@@ -1183,9 +1246,6 @@ html:has(.dottie-master-dialog[open]) {
     }
 
     .dottie-sparkle,
-    .dottie-radio.is-playing .dottie-radio-disc {
-        animation: none;
-    }
 
     .dottie-sparkle {
         opacity: .5;

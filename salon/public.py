@@ -27,7 +27,7 @@ def services():
 
 def directory():
     service = request.args.get("service", "").strip()
-    budget = request.args.get("budget", "").strip()
+    budget = request.args.get("budget", "").strip().replace(",", ".")
     query = request.args.get("q", "").strip()
     sort = "price" if request.args.get("sort") == "price" else "rating"
 
@@ -95,7 +95,7 @@ def current_promos():
 
 @bp.get("/")
 def home():
-    return render_template("home.html", **directory(), promos=current_promos())
+    return render_template("home.html", **directory())
 
 
 @bp.get("/masters")
@@ -156,8 +156,9 @@ def service_list():
         services=services(),
         prices=_fetch_all(
             """
-            SELECT o.*, u.name AS master
+            SELECT o.*, u.name AS master, m.photo
             FROM offers(%s) o
+            JOIN masters m ON m.id = o.master_id
             JOIN users u ON u.id = o.master_id
             ORDER BY o.price, u.name
             """,
@@ -173,9 +174,14 @@ def promotions():
 
 @bp.get("/journal")
 def journal():
+    return render_template("journal.html")
+
+
+@bp.get("/journal/materials")
+def journal_materials():
     month = now().date().replace(day=1)
     return render_template(
-        "journal.html",
+        "journal_materials.html",
         trends=_fetch_all(
             "SELECT * FROM trends WHERE month = %s ORDER BY id DESC",
             (month,),
