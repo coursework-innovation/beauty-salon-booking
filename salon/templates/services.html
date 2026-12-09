@@ -24,7 +24,14 @@
             <div class="dottie-detail-body">
                 {% for offer in prices if offer.service_id == service.id %}
                 <div class="row">
-                    <a href="/masters/{{ offer.master_id }}">{{ offer.master }}</a>
+                    <a class="dottie-service-master" href="/masters/{{ offer.master_id }}">
+                        {% if offer.photo %}
+                        <img src="{{ offer.photo }}" alt="" width="44" height="44" loading="lazy">
+                        {% else %}
+                        <span class="dottie-service-master-initial" aria-hidden="true">{{ offer.master[:1] }}</span>
+                        {% endif %}
+                        {{ offer.master }}
+                    </a>
                     <div class="dottie-actions">
                         <span>{{ cost(offer) }}</span>
                         <a href="/book?{{ {'master': offer.master_id, 'service': service.id}|urlencode }}">Записаться ↗</a>
