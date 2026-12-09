@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% from "parts.html" import booking_link with context %}
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
@@ -37,7 +38,8 @@
       <a href="/services">Услуги</a>
       <a href="/promotions">Акции</a>
       <a href="/journal">Журнал</a>
-      <a href="/book">Записаться ↗</a>
+      {% if g.user and g.user.role == 'client' %}<a href="/cabinet">Мои записи</a>{% endif %}
+      {{ booking_link() }}
     </nav>
     {% endblock %}
   </header>

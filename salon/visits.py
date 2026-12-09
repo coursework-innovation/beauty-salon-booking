@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from decimal import Decimal, ROUND_HALF_UP
 
 from flask import (
     Blueprint,
@@ -20,9 +21,28 @@ from .public import services
 
 
 bp = Blueprint("visits", __name__)
+CLIENT_OVERLAP_MESSAGE = "У клиента уже есть запись на это время. Выберите другое время."
+FIRST_VISIT_DISCOUNT = 20
 
 
-def available_starts(cursor, master_id, date, minutes, current):
+def is_first_visit(cursor, client_id):
+    cursor.execute(
+        "SELECT NOT EXISTS (SELECT 1 FROM visits WHERE client_id=%s) AS is_first",
+        (client_id,),
+    )
+    return cursor.fetchone()["is_first"]
+
+
+def first_visit_offer(offer, eligible):
+    if not eligible or offer["discount"] >= FIRST_VISIT_DISCOUNT:
+        return offer
+    price = (offer["original"] * (100 - FIRST_VISIT_DISCOUNT) / 100).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+    return dict(offer, discount=FIRST_VISIT_DISCOUNT, price=price)
+
+
+def available_starts(cursor, master_id, date, minutes, current, client_id=None):
     cursor.execute(
         "SELECT opens, closes FROM shifts WHERE master_id=%s AND weekday=%s",
         (master_id, date.weekday()),
@@ -46,9 +66,10 @@ def available_starts(cursor, master_id, date, minutes, current):
         """
         SELECT starts, ends
         FROM visits
-        WHERE master_id=%s AND status <> 'cancelled' AND starts < %s AND ends > %s
+        WHERE (master_id=%s OR client_id=%s)
+          AND status <> 'cancelled' AND starts < %s AND ends > %s
         """,
-        (master_id, close, start),
+        (master_id, client_id, close, start),
     )
     occupied = cursor.fetchall()
     step = timedelta(minutes=30)
@@ -72,6 +93,7 @@ def book():
     service = request.args.get("service", "").strip()
     sid = number(service) if service else None
     mid = request.args.get("master", type=int)
+    client_id = g.user["id"] if g.user["role"] == "client" else None
 
     with transaction() as connection, connection.cursor(cursor_factory=RealDictCursor) as cursor:
         cursor.execute(
@@ -86,6 +108,7 @@ def book():
             (date, sid),
         )
         offers = cursor.fetchall()
+        first_visit = client_id is not None and is_first_visit(cursor, client_id)
         staff = {
             offer["master_id"]: {
                 "id": offer["master_id"],
@@ -104,11 +127,11 @@ def book():
                 if mid is not None and offer["master_id"] != mid:
                     continue
                 starts = available_starts(
-                    cursor, offer["master_id"], date, offer["duration"], current
+                    cursor, offer["master_id"], date, offer["duration"], current, client_id
                 )
                 if starts:
                     times = [slot.strftime("%H:%M") for slot in starts]
-                    groups.append(dict(offer, times=times))
+                    groups.append(dict(first_visit_offer(offer, first_visit), times=times))
 
         clients = []
         if g.user["role"] == "admin":
@@ -126,6 +149,7 @@ def book():
         mid=mid,
         date=date,
         clients=clients,
+        first_visit=first_visit,
     )
 
 
@@ -144,20 +168,21 @@ def create():
         abort(403)
 
     with transaction() as connection, connection.cursor(cursor_factory=RealDictCursor) as cursor:
-        if is_admin:
-            cursor.execute(
-                "SELECT id FROM users WHERE id=%s AND role='client' AND active FOR SHARE",
-                (client_id,),
-            )
-            if cursor.fetchone() is None:
+        cursor.execute(
+            "SELECT id FROM users WHERE id=%s AND role='client' AND active FOR NO KEY UPDATE",
+            (client_id,),
+        )
+        if cursor.fetchone() is None:
+            if is_admin:
                 abort(400, "Выберите активного клиента.")
+            abort(403)
 
         # Serialize bookings for this master before reading the price and availability.
         cursor.execute("SELECT id FROM masters WHERE id=%s FOR UPDATE", (master_id,))
         if cursor.fetchone() is None:
             abort(404, "Мастер не найден.")
         cursor.execute(
-            "SELECT duration, price FROM offers(%s) WHERE master_id=%s AND service_id=%s",
+            "SELECT duration, original, price, discount FROM offers(%s) WHERE master_id=%s AND service_id=%s",
             (date, master_id, service_id),
         )
         offer = cursor.fetchone()
@@ -166,6 +191,20 @@ def create():
         ):
             abort(409, "Это окно уже недоступно. Выберите другое время.")
 
+        ends = starts + timedelta(minutes=offer["duration"])
+        cursor.execute(
+            """
+            SELECT 1
+            FROM visits
+            WHERE client_id=%s AND status <> 'cancelled' AND starts < %s AND ends > %s
+            LIMIT 1
+            """,
+            (client_id, ends, starts),
+        )
+        if cursor.fetchone():
+            abort(409, CLIENT_OVERLAP_MESSAGE)
+
+        price = first_visit_offer(offer, is_first_visit(cursor, client_id))["price"]
         cursor.execute(
             """
             INSERT INTO visits (client_id, master_id, service_id, starts, ends, price)
@@ -177,8 +216,8 @@ def create():
                 master_id,
                 service_id,
                 starts,
-                starts + timedelta(minutes=offer["duration"]),
-                offer["price"],
+                ends,
+                price,
             ),
         )
         visit_id = cursor.fetchone()["id"]
@@ -214,7 +253,8 @@ def cabinet():
     with transaction() as connection, connection.cursor(cursor_factory=RealDictCursor) as cursor:
         cursor.execute(
             """
-            SELECT v.*, m.name AS master, c.name AS client, s.name AS service, r.rating
+            SELECT v.*, m.name AS master, c.name AS client, s.name AS service,
+                   s.category, r.rating
             FROM visits AS v
             JOIN users AS m ON m.id = v.master_id
             JOIN users AS c ON c.id = v.client_id

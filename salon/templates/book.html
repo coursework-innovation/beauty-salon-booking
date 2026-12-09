@@ -63,6 +63,11 @@
 {% if groups %}
 <section class="dottie-section" aria-labelledby="book-times">
     <h2 id="book-times">Свободное время на {{ date.strftime('%d.%m.%Y') }}</h2>
+    {% if first_visit %}
+        <p>Скидка −{{ first_visit_discount }}% на первый визит применяется автоматически. Если есть акция выгоднее, в цене учтена она.</p>
+    {% elif g.user.role == 'admin' and clients %}
+        <p>Скидка на первый визит рассчитывается при записи по истории выбранного клиента.</p>
+    {% endif %}
     {% if g.user.role == 'admin' and not clients %}
         <p class="dottie-empty">Для записи нужен активный клиент.</p>
     {% else %}
@@ -94,7 +99,7 @@
                         {% endfor %}
                     </div>
                 </fieldset>
-                <button class="btn" type="submit">Подтвердить запись</button>
+                <button class="btn" type="submit">{{ 'Записать клиента' if g.user.role == 'admin' else 'Подтвердить запись' }}</button>
             </form>
         </article>
         {% endfor %}
