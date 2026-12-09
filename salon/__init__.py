@@ -31,7 +31,10 @@ def create_app():
     app.register_blueprint(visits.bp)
     app.register_blueprint(manage.bp)
     app.before_request(auth.load_identity)
-    app.jinja_env.globals.update(csrf=auth.csrf, today=lambda: now().date())
+    app.jinja_env.globals.update(
+        csrf=auth.csrf, today=lambda: now().date(),
+        first_visit_discount=visits.FIRST_VISIT_DISCOUNT,
+    )
     app.jinja_env.filters["rub"] = (
         lambda n: f"{n:,.2f}".replace(",", " ")
         .rstrip("0")

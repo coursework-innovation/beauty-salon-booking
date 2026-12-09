@@ -1,4 +1,6 @@
 {% extends "_dottie_page.html" %}
+{% from "_dottie_editorial.html" import signature_promotions %}
+{% from "parts.html" import booking_link with context %}
 
 {% block title %}Акции — Dottie{% endblock %}
 
@@ -7,10 +9,28 @@
     <h1 class="dottie-art-heading dottie-art-promos">
         <img src="{{ url_for('static', filename='dottie/v25/special-offers.webp') }}" alt="Акции" width="737" height="158">
     </h1>
-    <p>Действующие скидки на услуги Dottie.</p>
 </header>
 
+<section class="dottie-section" aria-label="Специальные предложения">
+    <div class="dottie-grid">
+        {% for anchor, discount, first_line, second_line, width, height in signature_promotions %}
+        <article class="card dottie-card dottie-promo" id="{{ anchor }}">
+            <span class="badge">−{{ discount }}%</span>
+            <h2>{{ first_line }} {{ second_line }}</h2>
+            {% if anchor == 'first-visit' %}
+            <p>Если у клиента ещё нет записей, скидка применяется автоматически. При нескольких скидках действует самая большая.</p>
+            {{ booking_link('/book', 'btn dottie-pink-button') }}
+            {% else %}
+            <p class="muted">Условия уточняются.</p>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
 {% if promos %}
+<section class="dottie-section" aria-labelledby="current-promotions">
+<h2 id="current-promotions">Действующие акции на услуги</h2>
 <div class="dottie-grid">
     {% for promo in promos %}
     <article class="card dottie-card dottie-promo" id="promo-{{ promo.id }}">
@@ -26,11 +46,10 @@
             <time datetime="{{ promo.ends.isoformat() }}">{{ promo.ends.strftime('%d.%m.%Y') }}</time>
         </p>
         {% set booking = {'service': promo.service_id, 'master': promo.master_id} if promo.master_id else {'service': promo.service_id} %}
-        <a class="btn dottie-pink-button" href="/book?{{ booking|urlencode }}">Выбрать время ↗</a>
+        {{ booking_link('/book?' ~ (booking|urlencode), 'btn dottie-pink-button') }}
     </article>
     {% endfor %}
 </div>
-{% else %}
-<p class="dottie-empty">Сейчас нет действующих акций. Цены мастеров есть на странице <a href="/services">услуг</a>.</p>
+</section>
 {% endif %}
 {% endblock %}

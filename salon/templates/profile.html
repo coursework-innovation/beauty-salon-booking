@@ -1,5 +1,5 @@
 {% extends "_dottie_page.html" %}
-{% from "parts.html" import cost, dayshort %}
+{% from "parts.html" import booking_link, cost, dayshort with context %}
 
 {% block title %}{{ m.name }} — Dottie{% endblock %}
 
@@ -16,7 +16,7 @@
         <h1>{{ m.name }}</h1>
         <p class="muted">Стаж: {{ m.experience }} г. · {% if rating is not none %}Оценка {{ rating }}/5{% else %}Пока без оценок{% endif %}</p>
         {% if m.bio %}<p class="dottie-prose">{{ m.bio }}</p>{% endif %}
-        {% if offers %}<a class="btn" href="/book?master={{ m.id }}">Записаться ↗</a>{% endif %}
+        {% if offers %}{{ booking_link('/book?master=' ~ m.id, 'btn') }}{% endif %}
     </div>
 </header>
 
@@ -29,7 +29,7 @@
             <div><strong>{{ offer.name }}</strong> · {{ offer.duration }} мин</div>
             <div class="dottie-actions">
                 <span>{{ cost(offer) }}</span>
-                <a href="/book?{{ {'master': m.id, 'service': offer.service_id}|urlencode }}">Выбрать время ↗</a>
+                {{ booking_link('/book?' ~ ({'master': m.id, 'service': offer.service_id}|urlencode)) }}
             </div>
         </div>
         {% endfor %}

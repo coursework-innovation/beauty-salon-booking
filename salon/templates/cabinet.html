@@ -1,11 +1,13 @@
 {% extends "_dottie_page.html" %}
 {% from "parts.html" import token with context %}
+{% from "_dottie_editorial.html" import service_thumbnail %}
 {% set role = g.user.role %}
 
 {% macro visit_card(visit) %}
 {% set statuses = {'booked': 'Запланирована', 'completed': 'Завершена', 'cancelled': 'Отменена'} %}
 <article class="card dottie-card dottie-visit">
     <div class="dottie-section-heading">
+        {% if role == 'client' %}{{ service_thumbnail(visit.service, visit.category) }}{% endif %}
         <h3>{{ visit.service }}</h3>
         <span class="badge">{{ statuses[visit.status] }}</span>
     </div>

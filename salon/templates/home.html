@@ -1,7 +1,7 @@
 {% extends "_dottie_page.html" %}
-{% from "parts.html" import service_select %}
-{% from "_dottie_masters.html" import dialog, portrait %}
-{% from "_dottie_editorial.html" import flower_row, magazines, master_edition, service_tiles %}
+{% from "parts.html" import booking_link, budget_field, service_select with context %}
+{% from "_dottie_masters.html" import dialog, portrait with context %}
+{% from "_dottie_editorial.html" import flower_row, magazines, master_edition, service_tiles, signature_promotions %}
 
 {% block title %}Dottie — салон красоты{% endblock %}
 
@@ -18,10 +18,7 @@
     </h2>
     <form class="dottie-filter" method="get" action="/#finder">
         <label>Услуга {{ service_select(services, service) }}</label>
-        <label>Бюджет до, ₽
-            <input name="budget" type="number" min="0" max="99999999.99" step="0.01"
-                   value="{{ budget }}" placeholder="Любой" inputmode="decimal">
-        </label>
+        {{ budget_field(budget) }}
         {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
         {% if sort == 'price' %}<input type="hidden" name="sort" value="price">{% endif %}
         <button class="btn dottie-pink-button" type="submit">Найти мастера</button>
@@ -102,19 +99,15 @@
     <h2 class="dottie-art-heading dottie-art-promos" id="home-promos">
         <img src="{{ url_for('static', filename='dottie/v25/special-offers.webp') }}" alt="Специальные предложения" width="737" height="158" loading="lazy">
     </h2>
-    {% set trucks = [(504, 181, '/promotions', 'Акции салона'), (620, 214, '/services', 'Услуги Dottie'),
-                     (482, 213, '/masters', 'Мастера Dottie'), (570, 181, '/book', 'Онлайн-запись')] %}
     <div class="dottie-trucks" data-dottie-trucks>
-        {% for width, height, fallback_url, fallback_title in trucks %}
-        {% set promo = promos[loop.index0] if loop.index0 < promos|length else none %}
+        {% for anchor, discount, first_line, second_line, width, height in signature_promotions %}
         <div class="dottie-truck-lane{% if loop.index is odd %} dottie-truck-lane-left{% endif %}">
-            <a class="dottie-truck dottie-truck-{{ loop.index }}"
-               href="{{ '/promotions#promo-' ~ promo.id if promo else fallback_url }}">
+            <a class="dottie-truck dottie-truck-{{ loop.index }}" href="/promotions#{{ anchor }}">
                 <img src="{{ url_for('static', filename='dottie/v25/offer-truck-' ~ loop.index ~ '.webp') }}"
                      alt="" width="{{ width }}" height="{{ height }}" loading="lazy">
                 <span class="dottie-truck-copy">
-                    {% if promo %}<strong>−{{ promo.discount }}%</strong>{% endif %}
-                    <span>{{ promo.title if promo else fallback_title }}</span>
+                    <strong>−{{ discount }}%</strong>
+                    <span>{{ first_line|lower }}<br>{{ second_line }}</span>
                 </span>
             </a>
         </div>
@@ -135,27 +128,12 @@
     </div>
 </section>
 
+{% if not g.user or g.user.role != 'master' %}
 <section class="dottie-book-ribbon dottie-home-inner" aria-label="Запись в салон">
     {{ flower_row() }}
-    <a class="btn dottie-pink-button" href="/book">Записаться ↗</a>
+    {{ booking_link('/book', 'btn dottie-pink-button') }}
     {{ flower_row(mirror=true) }}
 </section>
+{% endif %}
 
-<aside class="dottie-radio" aria-label="Dottie radio" data-dottie-radio>
-    <button type="button" class="btn dottie-pink-button dottie-radio-toggle" aria-expanded="false" aria-controls="dottie-radio-panel">
-        <span class="dottie-radio-disc" aria-hidden="true"></span> DOTTIE radio ♫
-    </button>
-    <div id="dottie-radio-panel" class="dottie-radio-panel" hidden>
-        <div class="dottie-radio-heading">
-            <strong>DOTTIE radio</strong>
-            <button type="button" class="outline dottie-radio-close" aria-label="Закрыть радио">×</button>
-        </div>
-        <p data-radio-title>{{ config.get('DOTTIE_RADIO_TITLE', 'Демо-мелодия Dottie') }}</p>
-        <audio preload="none" loop src="{{ url_for('static', filename=config.get('DOTTIE_RADIO_FILE', 'dottie/v25/radio-demo.wav')) }}"></audio>
-        <button type="button" class="btn dottie-pink-button dottie-radio-play" aria-pressed="false">Слушать ▶</button>
-        <label>Громкость <input type="range" min="0" max="100" value="28"></label>
-        <label>Выбрать свой аудиофайл <input type="file" accept="audio/*,.mp3"></label>
-        <p class="dottie-radio-status" role="status"></p>
-    </div>
-</aside>
 {% endblock %}

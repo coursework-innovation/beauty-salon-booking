@@ -1,12 +1,15 @@
 <!DOCTYPE html>
+{% from "parts.html" import booking_link with context %}
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Dottie — салон красоты{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dottie/radio.css') }}">
   <script defer src="{{ url_for('static', filename='rail.js') }}"></script>
   <script defer src="{{ url_for('static', filename='dottie/ui.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='dottie/radio.js') }}"></script>
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -37,7 +40,8 @@
       <a href="/services">Услуги</a>
       <a href="/promotions">Акции</a>
       <a href="/journal">Журнал</a>
-      <a href="/book">Записаться ↗</a>
+      {% if g.user and g.user.role == 'client' %}<a href="/cabinet">Мои записи</a>{% endif %}
+      {{ booking_link() }}
     </nav>
     {% endblock %}
   </header>
@@ -54,5 +58,6 @@
       <a href="/journal">Beauty journal ↗</a>
     {% endblock %}
   </footer>
+  {% include "_dottie_radio.html" %}
 </body>
 </html>

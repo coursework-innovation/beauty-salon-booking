@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from decimal import Decimal, ROUND_HALF_UP
 
 from flask import (
     Blueprint,
@@ -21,6 +22,24 @@ from .public import services
 
 bp = Blueprint("visits", __name__)
 CLIENT_OVERLAP_MESSAGE = "У клиента уже есть запись на это время. Выберите другое время."
+FIRST_VISIT_DISCOUNT = 20
+
+
+def is_first_visit(cursor, client_id):
+    cursor.execute(
+        "SELECT NOT EXISTS (SELECT 1 FROM visits WHERE client_id=%s) AS is_first",
+        (client_id,),
+    )
+    return cursor.fetchone()["is_first"]
+
+
+def first_visit_offer(offer, eligible):
+    if not eligible or offer["discount"] >= FIRST_VISIT_DISCOUNT:
+        return offer
+    price = (offer["original"] * (100 - FIRST_VISIT_DISCOUNT) / 100).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+    return dict(offer, discount=FIRST_VISIT_DISCOUNT, price=price)
 
 
 def available_starts(cursor, master_id, date, minutes, current, client_id=None):
@@ -89,6 +108,7 @@ def book():
             (date, sid),
         )
         offers = cursor.fetchall()
+        first_visit = client_id is not None and is_first_visit(cursor, client_id)
         staff = {
             offer["master_id"]: {
                 "id": offer["master_id"],
@@ -111,7 +131,7 @@ def book():
                 )
                 if starts:
                     times = [slot.strftime("%H:%M") for slot in starts]
-                    groups.append(dict(offer, times=times))
+                    groups.append(dict(first_visit_offer(offer, first_visit), times=times))
 
         clients = []
         if g.user["role"] == "admin":
@@ -129,6 +149,7 @@ def book():
         mid=mid,
         date=date,
         clients=clients,
+        first_visit=first_visit,
     )
 
 
@@ -161,7 +182,7 @@ def create():
         if cursor.fetchone() is None:
             abort(404, "Мастер не найден.")
         cursor.execute(
-            "SELECT duration, price FROM offers(%s) WHERE master_id=%s AND service_id=%s",
+            "SELECT duration, original, price, discount FROM offers(%s) WHERE master_id=%s AND service_id=%s",
             (date, master_id, service_id),
         )
         offer = cursor.fetchone()
@@ -183,6 +204,7 @@ def create():
         if cursor.fetchone():
             abort(409, CLIENT_OVERLAP_MESSAGE)
 
+        price = first_visit_offer(offer, is_first_visit(cursor, client_id))["price"]
         cursor.execute(
             """
             INSERT INTO visits (client_id, master_id, service_id, starts, ends, price)
@@ -195,7 +217,7 @@ def create():
                 service_id,
                 starts,
                 ends,
-                offer["price"],
+                price,
             ),
         )
         visit_id = cursor.fetchone()["id"]
@@ -231,7 +253,8 @@ def cabinet():
     with transaction() as connection, connection.cursor(cursor_factory=RealDictCursor) as cursor:
         cursor.execute(
             """
-            SELECT v.*, m.name AS master, c.name AS client, s.name AS service, r.rating
+            SELECT v.*, m.name AS master, c.name AS client, s.name AS service,
+                   s.category, r.rating
             FROM visits AS v
             JOIN users AS m ON m.id = v.master_id
             JOIN users AS c ON c.id = v.client_id

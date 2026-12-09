@@ -1,3 +1,5 @@
+{% from "parts.html" import booking_link with context %}
+
 {% macro portrait(master, service='', editorial=false) %}
 {% set booking = {'master': master.id, 'service': service} if service else {'master': master.id} %}
 <article class="dottie-portrait-card{% if editorial %} dottie-editorial-portrait{% endif %}">
@@ -35,7 +37,7 @@
                 {% endif %}
             </dl>
             <div class="dottie-actions">
-                <a class="btn dottie-pink-button" href="/book?{{ booking|urlencode }}">Записаться <span aria-hidden="true">↗</span></a>
+                {{ booking_link('/book?' ~ (booking|urlencode), 'btn dottie-pink-button') }}
                 <a href="/masters/{{ master.id }}">Весь профиль</a>
             </div>
         </div>

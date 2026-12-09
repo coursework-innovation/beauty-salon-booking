@@ -16,16 +16,16 @@ MASTERS = (
     ("sofia", "София", "Парикмахер", 3, 5),
 )
 SERVICES = (
-    ("Гель-лак", "Ногти", 60, 2400),
+    ("Наращивание", "Ногти", 60, 2400),
     ("Маникюр", "Ногти", 45, 1500),
     ("Стрижка", "Волосы", 60, 2500),
     ("Укладка", "Волосы", 45, 2100),
     ("Макияж", "Макияж", 60, 3000),
 )
 TARIFFS = (
-    ("anna", "Гель-лак", 2200),
+    ("anna", "Наращивание", 2200),
     ("anna", "Маникюр", None),
-    ("olga", "Гель-лак", 2500),
+    ("olga", "Наращивание", 2500),
     ("olga", "Маникюр", 1700),
     ("maria", "Стрижка", None),
     ("maria", "Укладка", None),
@@ -105,7 +105,7 @@ def seed():
             [(masters[master], services[service], price) for master, service, price in TARIFFS],
         )
 
-        gel = services["Гель-лак"]
+        extensions = services["Наращивание"]
         anna = masters["anna"]
         yesterday = today - timedelta(days=1)
         cursor.execute(
@@ -113,7 +113,7 @@ def seed():
             INSERT INTO promotions (title, service_id, discount, begins, ends)
             VALUES (%s, %s, %s, %s, %s)
             """,
-            ("Гель-лак со скидкой 20%", gel, 20, today, promo_end),
+            ("Наращивание со скидкой 20%", extensions, 20, today, promo_end),
         )
         cursor.execute(
             """
@@ -123,7 +123,7 @@ def seed():
             """,
             (
                 ivan, datetime.combine(yesterday, time(12)), datetime.combine(yesterday, time(13)),
-                yesterday, anna, gel,
+                yesterday, anna, extensions,
             ),
         )
         cursor.execute(
