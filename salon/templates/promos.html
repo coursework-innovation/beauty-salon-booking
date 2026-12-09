@@ -1,5 +1,4 @@
 {% extends "_dottie_page.html" %}
-{% from "_dottie_editorial.html" import signature_promotions %}
 {% from "parts.html" import booking_link with context %}
 
 {% block title %}Акции — Dottie{% endblock %}
@@ -13,18 +12,12 @@
 
 <section class="dottie-section" aria-label="Специальные предложения">
     <div class="dottie-grid">
-        {% for anchor, discount, first_line, second_line, width, height in signature_promotions %}
-        <article class="card dottie-card dottie-promo" id="{{ anchor }}">
-            <span class="badge">−{{ discount }}%</span>
-            <h2>{{ first_line }} {{ second_line }}</h2>
-            {% if anchor == 'first-visit' %}
+        <article class="card dottie-card dottie-promo" id="first-visit">
+            <span class="badge">−{{ first_visit_discount }}%</span>
+            <h2>На первый визит</h2>
             <p>Если у клиента ещё нет записей, скидка применяется автоматически. При нескольких скидках действует самая большая.</p>
             {{ booking_link('/book', 'btn dottie-pink-button') }}
-            {% else %}
-            <p class="muted">Условия уточняются.</p>
-            {% endif %}
         </article>
-        {% endfor %}
     </div>
 </section>
 

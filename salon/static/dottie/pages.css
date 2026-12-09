@@ -308,30 +308,21 @@ body:has(.dottie-cover-v25) .container {
 }
 
 .dottie-truck-lane {
-    --drive-start: 120%;
     display: flow-root;
     margin-bottom: 12px;
-}
-
-.dottie-truck-lane-left {
-    --drive-start: -120%;
 }
 
 .dottie-truck {
     display: block;
     position: relative;
+    width: 84%;
     margin-inline: auto;
     transition: transform .65s cubic-bezier(.2, .7, .25, 1), opacity .48s ease;
 }
 
-.dottie-truck-1 { width: 84%; }
-.dottie-truck-2 { width: 100%; }
-.dottie-truck-3 { width: 82%; }
-.dottie-truck-4 { width: 94%; }
-
 .dottie-truck-lane.is-away:not(:focus-within) .dottie-truck {
     opacity: 0;
-    transform: translateX(var(--drive-start));
+    transform: translateX(-120%);
 }
 
 .dottie-truck img {
@@ -343,7 +334,7 @@ body:has(.dottie-cover-v25) .container {
 
 .dottie-truck-copy {
     position: absolute;
-    inset: 9% 9% 27% 22%;
+    inset: 8% 5% 27% 20%;
     display: flex;
     gap: .45em;
     justify-content: center;
@@ -359,28 +350,6 @@ body:has(.dottie-cover-v25) .container {
 .dottie-truck-copy strong {
     font: italic 400 clamp(1.5rem, 11.8cqw, 5.6rem)/1 var(--font-script);
     white-space: nowrap;
-}
-
-.dottie-truck-1 .dottie-truck-copy {
-    inset: 8% 5% 27% 20%;
-}
-
-.dottie-truck-2 .dottie-truck-copy {
-    inset: 8% 8% 27% 18%;
-}
-
-.dottie-truck-3 .dottie-truck-copy {
-    inset: 13% 25% 25% 4%;
-}
-
-.dottie-truck-4 .dottie-truck-copy {
-    inset: 28% 7% 33% 32%;
-    color: var(--dottie-ink);
-    text-shadow: 0 0 4px var(--card), 0 0 4px var(--card);
-}
-
-.dottie-truck-4 .dottie-truck-copy strong {
-    font-size: clamp(1.4rem, 10.2cqw, 4.9rem);
 }
 
 .dottie-journal-banner {
@@ -998,13 +967,14 @@ html:has(.dottie-master-dialog[open]) {
 }
 
 .dottie-budget {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: stretch;
     gap: 4px;
 }
 
 .dottie-filter .dottie-budget input {
-    min-width: 0;
+    width: 100%;
 }
 
 .dottie-budget-buttons {
@@ -1234,6 +1204,10 @@ html:has(.dottie-master-dialog[open]) {
 }
 
 @media (max-width: 480px) {
+    .dottie-filter > .dottie-budget-field {
+        flex-basis: 100%;
+    }
+
     .dottie-master-dialog-layout {
         grid-template-columns: 1fr;
     }

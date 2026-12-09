@@ -1,7 +1,7 @@
 {% extends "_dottie_page.html" %}
 {% from "parts.html" import booking_link, budget_field, service_select with context %}
 {% from "_dottie_masters.html" import dialog, portrait with context %}
-{% from "_dottie_editorial.html" import flower_row, magazines, master_edition, service_tiles, signature_promotions %}
+{% from "_dottie_editorial.html" import flower_row, magazines, master_edition, service_tiles %}
 
 {% block title %}Dottie — салон красоты{% endblock %}
 
@@ -100,18 +100,16 @@
         <img src="{{ url_for('static', filename='dottie/v25/special-offers.webp') }}" alt="Специальные предложения" width="737" height="158" loading="lazy">
     </h2>
     <div class="dottie-trucks" data-dottie-trucks>
-        {% for anchor, discount, first_line, second_line, width, height in signature_promotions %}
-        <div class="dottie-truck-lane{% if loop.index is odd %} dottie-truck-lane-left{% endif %}">
-            <a class="dottie-truck dottie-truck-{{ loop.index }}" href="/promotions#{{ anchor }}">
-                <img src="{{ url_for('static', filename='dottie/v25/offer-truck-' ~ loop.index ~ '.webp') }}"
-                     alt="" width="{{ width }}" height="{{ height }}" loading="lazy">
+        <div class="dottie-truck-lane">
+            <a class="dottie-truck" href="{{ url_for('public.promotions', _anchor='first-visit') }}">
+                <img src="{{ url_for('static', filename='dottie/v25/offer-truck-1.webp') }}"
+                     alt="" width="504" height="181" loading="lazy">
                 <span class="dottie-truck-copy">
-                    <strong>−{{ discount }}%</strong>
-                    <span>{{ first_line|lower }}<br>{{ second_line }}</span>
+                    <strong>−{{ first_visit_discount }}%</strong>
+                    <span>на первый<br>визит</span>
                 </span>
             </a>
         </div>
-        {% endfor %}
     </div>
     <div class="dottie-center-action"><a class="btn dottie-pink-button" href="/promotions">Все акции ↗</a></div>
 </section>

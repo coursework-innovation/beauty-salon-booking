@@ -6,10 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Dottie — салон красоты{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='dottie/radio.css') }}">
   <script defer src="{{ url_for('static', filename='rail.js') }}"></script>
   <script defer src="{{ url_for('static', filename='dottie/ui.js') }}"></script>
-  <script defer src="{{ url_for('static', filename='dottie/radio.js') }}"></script>
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -58,6 +56,5 @@
       <a href="/journal">Beauty journal ↗</a>
     {% endblock %}
   </footer>
-  {% include "_dottie_radio.html" %}
 </body>
 </html>

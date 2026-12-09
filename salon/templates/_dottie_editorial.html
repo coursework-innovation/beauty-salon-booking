@@ -8,13 +8,6 @@
 {% set magazines = ['mag-1.jpg', 'mag-2.webp', 'mag-3.jpg', 'mag-4.jpg', 'mag-5.jpg',
                     'mag-6.jpg', 'mag-7.jpg', 'mag-8.jpg', 'mag-9.jpg', 'mag-10.webp'] %}
 
-{% set signature_promotions = [
-    ('first-visit', first_visit_discount, 'На первый', 'визит', 504, 181),
-    ('creative-look', 10, 'На креативный', 'образ', 620, 214),
-    ('birthday', 20, 'В день', 'рождения', 482, 213),
-    ('with-friend', 10, 'На визит', 'с подругой', 570, 181)
-] %}
-
 {% macro service_art(service) -%}
     {%- set images = {
         'стрижка': 'haircut.jpg', 'укладка': 'styling.jpg', 'макияж': 'makeup.jpg',
