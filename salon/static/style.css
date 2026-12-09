@@ -14,7 +14,7 @@
     --burgundy: var(--dottie-ink);
     --cream: var(--dottie-paper);
     --font-text: Arial, Helvetica, sans-serif;
-    --font-script: 'Edwardian Script ITC', 'Segoe Script', 'Z003', 'Brush Script MT', cursive;
+    --font-script: 'Edwardian Script ITC', 'Segoe Script', 'Brush Script MT', cursive;
     --dottie-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 3L6 24 11 17 18 24 22 20 15 13 24 10Z' fill='%23EB5284' stroke='white' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3, auto;
 }
 

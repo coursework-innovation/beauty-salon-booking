@@ -95,7 +95,7 @@ def current_promos():
 
 @bp.get("/")
 def home():
-    return render_template("home.html", **directory())
+    return render_template("home.html", **directory(), promos=current_promos())
 
 
 @bp.get("/masters")
@@ -174,14 +174,14 @@ def promotions():
 
 @bp.get("/journal")
 def journal():
-    return render_template("journal.html")
+    return journal_materials()
 
 
 @bp.get("/journal/materials")
 def journal_materials():
     month = now().date().replace(day=1)
     return render_template(
-        "journal_materials.html",
+        "journal.html",
         trends=_fetch_all(
             "SELECT * FROM trends WHERE month = %s ORDER BY id DESC",
             (month,),

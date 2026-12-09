@@ -11,33 +11,42 @@
     {% endfor %}
     <div class="dottie-journal-banner-center">
         <h1 class="dottie-journal-title" lang="en">BEAUTY <span>journal</span></h1>
-        <a class="btn dottie-pink-button" href="{{ url_for('public.journal_materials') }}">Читать материалы →</a>
     </div>
 </header>
 
-<section class="dottie-section" aria-label="Выпуски Beauty Journal" data-dottie-journal>
-    <ul class="dottie-journal-strip">
-        {% for edition in magazines %}
-        <li>
-            <button type="button" class="dottie-journal-issue" aria-label="Открыть выпуск {{ loop.index }}"
-                    data-issue="{{ loop.index }}" aria-haspopup="dialog" aria-controls="dottie-issue">
-                <img src="{{ url_for('static', filename='dottie/v25/' ~ edition) }}" alt="" loading="lazy">
-            </button>
-        </li>
+<section class="dottie-section" aria-labelledby="journal-trends">
+    <h2 id="journal-trends">Тренды месяца</h2>
+    {% if trends %}
+    <div class="dottie-grid">
+        {% for trend in trends %}
+        <article class="card dottie-card dottie-journal-feature">
+            <h3>{{ trend.title }}</h3>
+            <p class="dottie-prose">{{ trend.body }}</p>
+        </article>
         {% endfor %}
-    </ul>
-    <dialog id="dottie-issue" class="dottie-issue-dialog" aria-labelledby="dottie-issue-title">
-        <form method="dialog" class="dottie-issue-controls">
-            <h2 id="dottie-issue-title"></h2>
-            <button type="submit" class="outline" aria-label="Закрыть выпуск" autofocus>×</button>
-        </form>
-        <img data-issue-image alt="">
-    </dialog>
-    {% if g.user and g.user.role in ('master', 'admin') %}
-    <div class="dottie-actions dottie-journal-publish">
-        <a class="btn dottie-pink-button" href="{{ url_for('manage.panel', publication='article', _anchor='manage-articles') }}">Добавить запись в журнал</a>
-        <a class="outline" href="{{ url_for('manage.panel', publication='tip', _anchor='manage-articles') }}">Добавить совет</a>
     </div>
-    {% endif %}
+    {% else %}<p class="dottie-empty">В этом месяце тренды ещё не опубликованы.</p>{% endif %}
+</section>
+
+<section class="dottie-section" aria-labelledby="journal-brands">
+    <h2 id="journal-brands">Бренды косметики</h2>
+    {% if brands %}
+    <div class="dottie-grid">
+        {% for brand in brands %}
+        <article class="card dottie-card">
+            <h3>{{ brand.name }}</h3>
+            <p class="dottie-prose">{{ brand.body }}</p>
+            {% for article in articles if article.brand_id == brand.id %}
+            <section class="dottie-journal-article">
+                <span class="badge">{{ article.kind }}</span>
+                <h4>{{ article.title }}</h4>
+                <p class="dottie-prose">{{ article.body }}</p>
+                <p class="muted">Автор: {{ article.author }}</p>
+            </section>
+            {% endfor %}
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}<p class="dottie-empty">Материалы о брендах пока не опубликованы.</p>{% endif %}
 </section>
 {% endblock %}

@@ -108,50 +108,84 @@
     render();
 })();
 
-for (const field of document.querySelectorAll('[data-dottie-budget]')) {
-    const input = field.querySelector('input');
-    let enteringWithPointer = false;
-
-    input.addEventListener('pointerdown', () => {
-        enteringWithPointer = document.activeElement !== input;
-    });
-    input.addEventListener('focus', () => input.select());
-    input.addEventListener('click', () => {
-        if (enteringWithPointer) {
-            input.select();
-            enteringWithPointer = false;
-        }
-    });
-    for (const button of field.querySelectorAll('[data-budget-step]')) {
-        button.addEventListener('click', () => {
-            const current = Number(input.value.replace(',', '.'));
-            const next = (Number.isFinite(current) ? current : 0) + Number(button.dataset.budgetStep);
-            input.value = String(Math.min(99999999.99, Math.max(0, Number(next.toFixed(2)))));
-        });
-    }
-    input.form.addEventListener('submit', () => {
-        input.value = input.value.trim().replace(',', '.');
-    });
-}
-
 (() => {
-    const journal = document.querySelector('[data-dottie-journal]');
-    const dialog = journal?.querySelector('dialog');
-    if (!dialog) {
+    const radio = document.querySelector('[data-dottie-radio]');
+    if (!radio) {
         return;
     }
-    const image = dialog.querySelector('[data-issue-image]');
-    const heading = dialog.querySelector('h2');
-    let opener;
-    for (const button of journal.querySelectorAll('[data-issue]')) {
-        button.addEventListener('click', () => {
-            const name = `Beauty Journal · Выпуск ${button.dataset.issue}`;
-            heading.textContent = name;
-            image.src = button.querySelector('img').src;
-            image.alt = `Обложка выпуска ${button.dataset.issue}`;
-            opener = button;
-            dialog.showModal();
-        });
+
+    const toggle = radio.querySelector('.dottie-radio-toggle');
+    const panel = radio.querySelector('.dottie-radio-panel');
+    const dismiss = radio.querySelector('.dottie-radio-close');
+    const button = radio.querySelector('.dottie-radio-play');
+    const audio = radio.querySelector('audio');
+    const volume = radio.querySelector('input[type="range"]');
+    const file = radio.querySelector('input[type="file"]');
+    const title = radio.querySelector('[data-radio-title]');
+    const status = radio.querySelector('.dottie-radio-status');
+    let localUrl;
+
+    function updateVolume() {
+        audio.volume = Number(volume.value) / 100;
     }
-    dialog.addEventListener('close', () => opener?.focus());
+
+    function updatePlayback() {
+        const playing = !audio.paused && !audio.ended;
+        radio.classList.toggle('is-playing', playing);
+        button.textContent = playing ? 'Пауза Ⅱ' : 'Слушать ▶';
+        button.setAttribute('aria-pressed', String(playing));
+    }
+
+    function closeRadio() {
+        panel.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+        audio.pause();
+        toggle.focus();
+    }
+
+    toggle.addEventListener('click', () => {
+        if (panel.hidden) {
+            panel.hidden = false;
+            toggle.setAttribute('aria-expanded', 'true');
+        } else {
+            closeRadio();
+        }
+    });
+    dismiss.addEventListener('click', closeRadio);
+    radio.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !panel.hidden) {
+            closeRadio();
+        }
+    });
+    button.addEventListener('click', async () => {
+        if (!audio.paused) {
+            audio.pause();
+            return;
+        }
+        try {
+            await audio.play();
+            status.textContent = '';
+        } catch {
+            status.textContent = 'Не удалось воспроизвести запись. Можно выбрать другой аудиофайл.';
+        }
+    });
+    file.addEventListener('change', () => {
+        const choice = file.files[0];
+        if (!choice) {
+            return;
+        }
+        audio.pause();
+        if (localUrl) {
+            URL.revokeObjectURL(localUrl);
+        }
+        localUrl = URL.createObjectURL(choice);
+        audio.src = localUrl;
+        title.textContent = choice.name;
+        status.textContent = 'Файл выбран. Нажми «Слушать».';
+    });
+    volume.addEventListener('input', updateVolume);
+    for (const event of ['play', 'pause', 'ended']) {
+        audio.addEventListener(event, updatePlayback);
+    }
+    updateVolume();
 })();

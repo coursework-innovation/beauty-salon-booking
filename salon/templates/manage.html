@@ -219,8 +219,7 @@
                 {% else %}<p class="muted">Для акции нужна услуга в каталоге.</p>{% endif %}
             </div>
         </details>
-        {% set publication = request.args.get('publication') %}
-        <details class="card dottie-detail" id="manage-articles"{% if publication in ('article', 'tip') %} open{% endif %}>
+        <details class="card dottie-detail">
             <summary>Советы, факты и истории</summary>
             <div class="dottie-detail-body">
                 {% if brands %}
@@ -233,9 +232,8 @@
                         </select>
                     </label>
                     <label>Тип материала
-                        <select name="kind" required>
-                            {% if publication == 'article' %}<option value="">Выбери тип</option>{% endif %}
-                            <option{% if publication == 'tip' %} selected{% endif %}>Совет</option><option>Факт</option><option>История</option>
+                        <select name="kind">
+                            <option>Совет</option><option>Факт</option><option>История</option>
                         </select>
                     </label>
                     {{ field('Заголовок', 'title', maxlength=200) }}
