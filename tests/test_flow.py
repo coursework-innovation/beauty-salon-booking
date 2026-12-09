@@ -9,6 +9,8 @@ from threading import Barrier
 from unittest.mock import patch
 from urllib.parse import urlparse
 
+from psycopg2.errors import DeadlockDetected, ExclusionViolation
+
 from salon import create_app
 from salon.auth import COOKIE
 from salon.db import transaction
@@ -144,6 +146,54 @@ class SalonFlow(unittest.TestCase):
         self.assertIn('name="time" value="12:00"', html)
         self.post(admin, "/visits", 409, **overlapping, client=client_id)
         self.post(customer, "/visits", 303, **self.booking(date, "12:00", master=other_master))
+
+    def insert_visit(self, client, master, starts):
+        return rows(
+            """
+            INSERT INTO visits (client_id, master_id, service_id, starts, ends, price)
+            VALUES (%s, %s, %s, %s, %s, 2200) RETURNING id
+            """,
+            (
+                self.accounts[client], self.accounts[master], self.extensions,
+                starts, starts + timedelta(hours=1),
+            ),
+        )[0][0]
+
+    def test_database_client_overlap_boundaries_and_cancellation(self):
+        starts = datetime.combine(self.current.date() + timedelta(days=4), time(18))
+        during = starts + timedelta(minutes=30)
+        end = starts + timedelta(hours=1)
+        first = self.insert_visit("ivan", "anna", starts)
+        with self.assertRaises(ExclusionViolation) as conflict:
+            self.insert_visit("ivan", "olga", during)
+        self.assertEqual(conflict.exception.diag.constraint_name, "no_client_overlap")
+        self.insert_visit("ivan", "olga", end)
+        self.insert_visit("alina", "sofia", during)
+
+        rows("UPDATE visits SET status='cancelled' WHERE id=%s RETURNING id", (first,))
+        self.insert_visit("ivan", "olga", starts)
+
+    def test_database_rejects_concurrent_overlapping_client_visits(self):
+        starts = datetime.combine(self.current.date() + timedelta(days=5), time(18))
+        barrier = Barrier(2, timeout=10)
+
+        def reserve(master):
+            barrier.wait()
+            try:
+                self.insert_visit("ivan", master, starts)
+            except ExclusionViolation as conflict:
+                self.assertEqual(conflict.diag.constraint_name, "no_client_overlap")
+                return False
+            except DeadlockDetected:
+                return False
+            return True
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertCountEqual(pool.map(reserve, ("anna", "olga")), (True, False))
+        self.assertEqual(
+            rows("SELECT count(*) FROM visits WHERE client_id=%s AND starts=%s", (self.accounts["ivan"], starts)),
+            [(1,)],
+        )
 
     def test_roles_and_ownership(self):
         guest = self.app.test_client()
