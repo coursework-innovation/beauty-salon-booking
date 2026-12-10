@@ -69,22 +69,10 @@
             </div>
         </div>
     </article>
-
-    {% if trends %}
-    <details class="card dottie-detail journal-trend-notes">
-        <summary>Заметки этого месяца</summary>
-        <div class="dottie-detail-body">
-            {% for trend in trends %}
-            <h3>{{ trend.title }}</h3>
-            <p class="dottie-prose">{{ trend.body }}</p>
-            {% endfor %}
-        </div>
-    </details>
-    {% endif %}
 </section>
 
 <section class="dottie-section" aria-labelledby="journal-brands">
-    <h2 id="journal-brands">Рекомендации от наших специалистов</h2>
+    <h2 class="journal-advice-heading" id="journal-brands">Рекомендации от наших специалистов</h2>
     {% if brands %}
     <div class="dottie-grid">
         {% for brand in brands %}
