@@ -3,6 +3,147 @@
 const library = document.querySelector('[data-journal-library]');
 if (library) {
     setupJournal(library);
+    const inlineReader = library.querySelector('[data-journal-inline]');
+    if (inlineReader) {
+        setupFeaturedReader(library, inlineReader);
+    }
+}
+
+async function loadJournalEdition(url, signal) {
+    const response = await fetch(url, {signal});
+    if (!response.ok) {
+        throw new Error('Не удалось загрузить выпуск.');
+    }
+    return response.json();
+}
+
+function recordJournalView(edition, csrf) {
+    if (edition.view_url) {
+        const body = new URLSearchParams({csrf});
+        fetch(edition.view_url, {method: 'POST', body, keepalive: true}).catch(() => {});
+    }
+}
+
+function setupFeaturedReader(library, reader) {
+    const book = reader.querySelector('[data-journal-book]');
+    const pages = reader.querySelector('[data-inline-pages]');
+    const coverImage = pages.querySelector('img').src;
+    const previous = reader.querySelector('[data-inline-previous]');
+    const next = reader.querySelector('[data-inline-next]');
+    const status = reader.querySelector('[data-inline-status]');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let edition;
+    let firstPage = 0;
+    let counted = false;
+
+    function animateOpening(leftPage) {
+        const turn = document.createElement('div');
+        turn.className = 'journal-turning-cover';
+        turn.setAttribute('aria-hidden', 'true');
+
+        const front = new Image();
+        front.src = coverImage;
+        front.alt = '';
+        const back = leftPage.cloneNode();
+        back.alt = '';
+        turn.append(front, back);
+        turn.addEventListener('animationend', () => {
+            turn.remove();
+            pages.classList.remove('is-opening');
+        }, {once: true});
+
+        pages.classList.add('is-opening');
+        pages.append(turn);
+    }
+
+    function renderPages(opening = false) {
+        const closed = firstPage === 0;
+        const pageCount = closed ? 1 : 2;
+        const images = edition.pages.slice(firstPage, firstPage + pageCount).map((page, offset) => {
+            const image = new Image();
+            image.alt = `Страница ${firstPage + offset + 1}`;
+            image.decoding = 'async';
+            image.style.aspectRatio = page.ratio;
+            image.src = page.image;
+            return image;
+        });
+        const leaves = images.map(image => {
+            const leaf = document.createElement('figure');
+            leaf.className = 'journal-book-leaf';
+            leaf.append(image);
+            return leaf;
+        });
+        if (closed && edition.pages.length > 1) {
+            const open = document.createElement('button');
+            open.type = 'button';
+            open.className = 'journal-open-cover';
+            open.setAttribute('aria-label', 'Открыть журнал');
+            open.append(images[0]);
+            open.addEventListener('click', () => {
+                turnPage(1);
+                (next.disabled ? previous : next).focus({preventScroll: true});
+            });
+            leaves[0].append(open);
+        } else if (!closed && leaves.length === 1) {
+            const blank = document.createElement('figure');
+            blank.className = 'journal-book-leaf';
+            blank.setAttribute('aria-hidden', 'true');
+            leaves.push(blank);
+        }
+        book.toggleAttribute('data-closed', closed);
+        pages.classList.remove('is-opening');
+        pages.replaceChildren(...leaves);
+        if (opening && !closed && !reducedMotion.matches) {
+            animateOpening(images[0]);
+        }
+
+        const total = edition.pages.length;
+        const lastPage = firstPage + images.length;
+        previous.disabled = firstPage === 0;
+        next.disabled = lastPage === total;
+        if (edition.cover_only) {
+            status.textContent = 'Пока доступна только обложка.';
+        } else if (images.length === 2) {
+            status.textContent = `Страницы ${firstPage + 1}–${lastPage} из ${total}`;
+        } else {
+            status.textContent = `Страница ${firstPage + 1} из ${total}`;
+        }
+    }
+
+    async function loadBook() {
+        next.disabled = true;
+        status.textContent = 'Загружаем страницы…';
+        try {
+            edition = await loadJournalEdition(reader.dataset.editionUrl);
+            firstPage = edition.pages.length > 1 ? 1 : 0;
+            renderPages(true);
+        } catch {
+            edition = undefined;
+            status.textContent = 'Не удалось загрузить выпуск. Нажми ›, чтобы повторить.';
+            next.disabled = false;
+        }
+    }
+
+    function turnPage(direction) {
+        const opening = firstPage === 0;
+        firstPage = opening ? 1 : Math.max(0, firstPage + direction * 2);
+        renderPages(opening);
+        if (!counted) {
+            recordJournalView(edition, library.dataset.journalCsrf);
+            counted = true;
+        }
+    }
+
+    previous.addEventListener('click', () => turnPage(-1));
+    next.addEventListener('click', () => edition ? turnPage(1) : loadBook());
+
+    const observer = new IntersectionObserver((entries) => {
+        if (entries.some(entry => entry.isIntersecting)) {
+            observer.disconnect();
+            loadBook();
+        }
+    }, {rootMargin: '220px 0px'});
+    observer.observe(reader);
 }
 
 function setupJournal(library) {
@@ -14,6 +155,7 @@ function setupJournal(library) {
     const previous = reader.querySelector('[data-journal-prev]');
     const next = reader.querySelector('[data-journal-next]');
     const fit = reader.querySelector('[data-journal-fit]');
+    const wheel = library.querySelector('[data-journal-wheel]');
     let activePage = -1;
     let pageItems = [];
     let thumbItems = [];
@@ -156,13 +298,10 @@ function setupJournal(library) {
         loading = new AbortController();
         const {signal} = loading;
         try {
-            const response = await fetch(link.dataset.journalEdition, {signal});
-            if (!response.ok) {
-                throw new Error('Не удалось загрузить выпуск.');
-            }
-            const edition = await response.json();
+            const edition = await loadJournalEdition(link.dataset.journalEdition, signal);
             if (!signal.aborted) {
                 renderIssue(edition);
+                recordJournalView(edition, library.dataset.journalCsrf);
             }
         } catch {
             if (!signal.aborted) {
@@ -177,9 +316,10 @@ function setupJournal(library) {
             return;
         }
         event.preventDefault();
-        if (!ignoreDragClick || event.detail === 0) {
-            openReader(link);
+        if (ignoreDragClick && wheel?.contains(link) && event.detail !== 0) {
+            return;
         }
+        openReader(link);
     });
 
     thumbnails.addEventListener('click', (event) => {
@@ -230,7 +370,6 @@ function setupJournal(library) {
         openingLink?.focus({preventScroll: true});
     });
 
-    const wheel = library.querySelector('[data-journal-wheel]');
     if (wheel) {
         setUpDragging(wheel, openReader, moved => { ignoreDragClick = moved; });
     }

@@ -7,6 +7,10 @@ from threading import Lock
 import pypdfium2 as pdfium
 from flask import Blueprint, abort, current_app, redirect, send_file, url_for
 from PIL import Image
+from psycopg2.errors import UndefinedTable
+
+from .db import fetch_one, transaction
+from .forms import now
 
 
 bp = Blueprint("dottie_journal", __name__)
@@ -41,6 +45,22 @@ issues = {
         Issue("vogue-france-november", "Vogue France", "Ноябрь 2026", "voguefrance_november_2026.bookmagspace.pdf"),
     )
 }
+
+
+def featured_issue(month):
+    try:
+        result = fetch_one(
+            """
+            SELECT issue_slug FROM journal_issue_views
+            WHERE month = %s AND issue_slug = ANY(%s)
+            ORDER BY views DESC, issue_slug
+            LIMIT 1
+            """,
+            (month, list(issues)),
+        )
+    except UndefinedTable:
+        result = None
+    return (issues[result[0]], True) if result else (issues["w-magazine"], False)
 
 
 def issue_source(slug):
@@ -101,6 +121,7 @@ def edition(slug):
         return {"pages": [{"ratio": ratio, "image": cover_url, "thumb": cover_url}], "cover_only": True}
 
     return {
+        "view_url": url_for(".record_view", slug=slug),
         "pages": [
             {
                 "ratio": ratio,
@@ -113,6 +134,29 @@ def edition(slug):
             for number, ratio in enumerate(page_ratios(path, version), start=1)
         ],
     }
+
+
+@bp.post("/journal/issues/<slug>/views")
+def record_view(slug):
+    _, _, version = issue_source(slug)
+    if version is None:
+        return "", 204
+
+    month = now().date().replace(day=1)
+    try:
+        with transaction() as connection, connection.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO journal_issue_views (month, issue_slug, views)
+                VALUES (%s, %s, 1)
+                ON CONFLICT (month, issue_slug) DO UPDATE
+                SET views = journal_issue_views.views + 1
+                """,
+                (month, slug),
+            )
+    except UndefinedTable:
+        pass
+    return "", 204
 
 
 @bp.get("/journal/issues/<slug>/pages/<int:number>/<size>.jpg")

@@ -1,12 +1,13 @@
-{% macro edition_link(issue) -%}
+{% macro edition_link(issue, label='Открыть') -%}
 href="{{ url_for('dottie_journal.original', slug=issue.slug) }}"
-aria-label="Открыть {{ issue.title }} · {{ issue.date }}"
+aria-label="{{ label }} {{ issue.title }} · {{ issue.date }}"
 data-journal-edition="{{ url_for('dottie_journal.edition', slug=issue.slug) }}"
 data-journal-title="{{ issue.title }}" data-journal-date="{{ issue.date }}"
 {%- endmacro %}
 
 {% macro journal_banner(issues) %}
-<section class="dottie-journal-banner dottie-journal-cover" aria-labelledby="home-journal-title" data-journal-library>
+<section class="dottie-journal-banner dottie-journal-cover" aria-labelledby="home-journal-title"
+         data-journal-library data-journal-csrf="{{ csrf() }}">
     {% for issue in issues %}
     <a class="dottie-magazine dottie-magazine-{{ loop.index }}" {{ edition_link(issue) }}>
         <img src="{{ url_for('static', filename=issue.cover_asset) }}" alt="" loading="lazy" draggable="false">
