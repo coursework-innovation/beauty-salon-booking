@@ -132,7 +132,7 @@ def booking_page(current, date, sid, mid, *, conflict_client=None):
                 if mid is not None and offer["master_id"] != mid:
                     continue
                 starts = available_starts(
-                    cursor, offer["master_id"], date, offer["duration"], current, client_id
+                    cursor, offer["master_id"], date, offer["duration"], current, client_id or conflict_client
                 )
                 if starts:
                     times = [slot.strftime("%H:%M") for slot in starts]

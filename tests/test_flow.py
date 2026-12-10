@@ -163,8 +163,9 @@ class SalonFlow(unittest.TestCase):
         self.assertIn("В это время у клиента уже назначена другая процедура.", html)
         self.assertIn(f'<option value="{client_id}" selected>Иван', html)
         self.assertIn(f'name="service" value="{manicure_id}"', html)
+        self.assertNotIn('name="time" value="11:30"', html)
         self.assertIn('name="time" value="12:00"', html)
-        self.post(customer, "/visits", 303, **self.booking(date, "12:00", master=other_master))
+        self.post(admin, "/visits", 303, **{**admin_booking, "time": "12:00"})
 
     def test_roles_and_ownership(self):
         guest = self.app.test_client()
