@@ -65,6 +65,9 @@ CREATE TABLE visits (
     -- запрещаем пересекающиеся записи к одному мастеру
     CONSTRAINT no_overlap EXCLUDE USING gist
         (master_id WITH =, tsrange(starts, ends, '[)') WITH &&)
+        WHERE (status <> 'cancelled'),
+    CONSTRAINT no_client_overlap EXCLUDE USING gist
+        (client_id WITH =, tsrange(starts, ends, '[)') WITH &&)
         WHERE (status <> 'cancelled')
 );
 

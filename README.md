@@ -21,3 +21,13 @@ docker compose exec -T db psql -U beauty -d beauty -v ON_ERROR_STOP=1 < db/migra
 docker compose exec -T db psql -U beauty -d beauty -v ON_ERROR_STOP=1 < db/migrations/journal-issue-views.sql
 docker compose exec web flask --app salon seed
 ```
+
+### Защита от пересечения записей клиента
+
+Новый том получает ограничение `no_client_overlap` из `db/schema.sql`. Для существующего тома запусти обновление из корня проекта в период, когда запись в салон можно приостановить.
+
+```sh
+docker compose exec -T db psql -U beauty -d beauty -v ON_ERROR_STOP=1 < db/migrations/prevent-client-overlap.sql
+```
+
+Скрипт блокирует таблицу визитов на время обновления и сначала выводит все пересекающиеся пары с ID клиента и обоих визитов. Если найдены пересечения, PostgreSQL отклонит добавление ограничения и откатит миграцию. Передай список команде для согласования правок. После устранения пересечений скрипт можно запустить повторно. Миграция сохраняет все записи.
