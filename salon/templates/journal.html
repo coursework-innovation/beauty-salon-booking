@@ -3,8 +3,7 @@
 
 {% block head %}
     {{ super() }}
-    <link rel="stylesheet" href="{{ url_for('static', filename='dottie/journal.css') }}">
-    <script defer src="{{ url_for('static', filename='dottie/journal.js') }}"></script>
+    <link rel="stylesheet" data-page-style href="{{ url_for('static', filename='dottie/journal.css') }}">
 {% endblock %}
 
 {% block title %}Журнал — Dottie{% endblock %}
@@ -43,12 +42,26 @@
 
 <section class="dottie-section" id="journal-trends" aria-labelledby="journal-trends-title">
     <h2 id="journal-trends-title">Тренды месяца</h2>
+    {% if trends %}
+    <div class="dottie-grid">
+        {% for trend in trends %}
+        <article class="card dottie-card">
+            <h3>{{ trend.title }}</h3>
+            <p class="dottie-prose">{{ trend.body }}</p>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="dottie-empty">На этот месяц пока нет публикаций.</p>
+    {% endif %}
+</section>
 
+<section class="dottie-section" aria-labelledby="journal-featured-title">
     <article class="journal-featured" aria-labelledby="journal-featured-title">
         <div class="journal-featured-heading">
             <div>
                 <p class="journal-featured-label">{{ 'Самый читаемый за месяц' if most_viewed else 'Выбор Dottie' }}</p>
-                <h3 id="journal-featured-title">{{ featured.title }}</h3>
+                <h2 id="journal-featured-title">{{ featured.title }}</h2>
                 <p class="journal-featured-date">{{ featured.date }}</p>
             </div>
             <a class="btn dottie-pink-button" {{ edition_link(featured, 'Читать выпуск') }}>Читать выпуск <span aria-hidden="true">↗</span></a>

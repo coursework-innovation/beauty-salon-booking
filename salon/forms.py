@@ -49,7 +49,9 @@ def day(value):
 def clock(value):
     try:
         t = time.fromisoformat(value)
-        if t.tzinfo is None and not t.second and not t.microsecond:
+        # python 3.14 приводит 24:00 к полуночи того же дня
+        end_of_day = value.removeprefix("T").startswith("24")
+        if not end_of_day and t.tzinfo is None and not t.second and not t.microsecond:
             return t
     except (TypeError, ValueError):
         pass

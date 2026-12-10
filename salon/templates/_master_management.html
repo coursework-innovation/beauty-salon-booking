@@ -1,0 +1,34 @@
+{% from "parts.html" import field, token with context %}
+
+{% macro master_dialog(dialog_id, title, initially_open=false, compact=false) %}
+<dialog class="dottie-manage-dialog{% if compact %} dottie-manage-dialog-compact{% endif %}"
+        id="{{ dialog_id }}" aria-labelledby="{{ dialog_id }}-title" data-manage-dialog{% if initially_open %} open{% endif %}>
+    <div class="dottie-manage-dialog-heading">
+        <h2 id="{{ dialog_id }}-title">{{ title }}</h2>
+        <form method="dialog">
+            <button type="submit" class="outline" aria-label="Закрыть окно" autofocus>×</button>
+        </form>
+    </div>
+    <div class="dottie-manage-dialog-body">
+        {{ caller() }}
+    </div>
+</dialog>
+{% endmacro %}
+
+{% macro add_master(initially_open=false, selected=none) %}
+<form method="get" action="{{ url_for('manage.panel') }}" data-master-add-trigger>
+    <input type="hidden" name="add_master" value="1">
+    {% if selected is not none %}<input type="hidden" name="master" value="{{ selected }}">{% endif %}
+    <button class="outline" type="submit" aria-haspopup="dialog" aria-controls="manage-master-add">Добавить мастера</button>
+</form>
+{% call master_dialog('manage-master-add', 'Добавить мастера', initially_open, compact=true) %}
+    <form class="form dottie-form" method="post" action="{{ url_for('manage.master_create') }}" aria-label="Новый мастер">
+        {{ token() }}
+        {{ field('Имя', 'name', maxlength=120) }}
+        {{ field('Специализация', 'specialty', maxlength=120) }}
+        {{ field('Электронная почта', 'email', '', 'email', maxlength=254) }}
+        {{ field('Пароль', 'password', '', 'password') }}
+        <button class="btn" type="submit">Создать аккаунт мастера</button>
+    </form>
+{% endcall %}
+{% endmacro %}
