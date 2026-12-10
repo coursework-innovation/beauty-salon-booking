@@ -28,7 +28,11 @@ FIRST_VISIT_DISCOUNT = 20
 
 def is_first_visit(cursor, client_id):
     cursor.execute(
-        "SELECT NOT EXISTS (SELECT 1 FROM visits WHERE client_id=%s) AS is_first",
+        """
+        SELECT NOT EXISTS (
+            SELECT 1 FROM visits WHERE client_id=%s AND status <> 'cancelled'
+        ) AS is_first
+        """,
         (client_id,),
     )
     return cursor.fetchone()["is_first"]
@@ -94,13 +98,24 @@ def book():
     service = request.args.get("service", "").strip()
     sid = number(service) if service else None
     mid = request.args.get("master", type=int)
-    return booking_page(current, date, sid, mid)
+    client_id = g.user["id"]
+    if g.user["role"] == "admin":
+        client = request.args.get("client", "").strip()
+        client_id = number(client) if client else None
+    return booking_page(current, date, sid, mid, client_id)
 
 
-def booking_page(current, date, sid, mid, *, conflict_client=None):
-    client_id = g.user["id"] if g.user["role"] == "client" else None
-
+def booking_page(current, date, sid, mid, client_id, *, conflict=False):
     with transaction() as connection, connection.cursor(cursor_factory=RealDictCursor) as cursor:
+        clients = []
+        if g.user["role"] == "admin":
+            cursor.execute(
+                "SELECT id, name, email FROM users WHERE role='client' AND active ORDER BY name, id"
+            )
+            clients = cursor.fetchall()
+            if client_id is not None and not any(client["id"] == client_id for client in clients):
+                abort(400, "Выберите активного клиента.")
+
         cursor.execute(
             """
             SELECT o.*, u.name AS master, m.photo
@@ -127,23 +142,16 @@ def booking_page(current, date, sid, mid, *, conflict_client=None):
             mid = None
 
         groups = []
-        if sid is not None:
+        if sid is not None and client_id is not None:
             for offer in offers:
                 if mid is not None and offer["master_id"] != mid:
                     continue
                 starts = available_starts(
-                    cursor, offer["master_id"], date, offer["duration"], current, client_id or conflict_client
+                    cursor, offer["master_id"], date, offer["duration"], current, client_id
                 )
                 if starts:
                     times = [slot.strftime("%H:%M") for slot in starts]
                     groups.append(dict(first_visit_offer(offer, first_visit), times=times))
-
-        clients = []
-        if g.user["role"] == "admin":
-            cursor.execute(
-                "SELECT id, name, email FROM users WHERE role='client' AND active ORDER BY name, id"
-            )
-            clients = cursor.fetchall()
 
     return render_template(
         "book.html",
@@ -154,8 +162,8 @@ def booking_page(current, date, sid, mid, *, conflict_client=None):
         mid=mid,
         date=date,
         clients=clients,
-        first_visit=first_visit,
-        conflict_client=conflict_client,
+        client_id=client_id,
+        conflict=conflict,
     )
 
 
@@ -182,9 +190,7 @@ def create():
 
     if visit_id is None:
         if is_admin:
-            return booking_page(
-                now(), date, service_id, master_id, conflict_client=client_id
-            ), 409
+            return booking_page(now(), date, service_id, master_id, client_id, conflict=True), 409
         abort(409, CLIENT_OVERLAP_MESSAGE)
 
     current_app.logger.info("Создана запись id=%s", visit_id)
@@ -263,15 +269,18 @@ def cabinet():
     period = int(period)
 
     role = g.user["role"]
+    filtered = role != "client" or "day" in request.args or "period" in request.args
+    conditions = []
+    params = []
+    if filtered:
+        conditions.extend(("v.starts >= %s::date", "v.starts < %s::date + %s"))
+        params.extend((date, date, period))
     if role == "client":
-        conditions = ["v.client_id=%s"]
-        params = [g.user["id"]]
-    else:
-        conditions = ["v.starts >= %s::date", "v.starts < %s::date + %s"]
-        params = [date, date, period]
-        if role == "master":
-            conditions.append("v.master_id=%s")
-            params.append(g.user["id"])
+        conditions.append("v.client_id=%s")
+        params.append(g.user["id"])
+    elif role == "master":
+        conditions.append("v.master_id=%s")
+        params.append(g.user["id"])
 
     with transaction() as connection, connection.cursor(cursor_factory=RealDictCursor) as cursor:
         cursor.execute(
@@ -289,7 +298,7 @@ def cabinet():
         )
         visits = cursor.fetchall()
     return render_template(
-        "cabinet.html", visits=visits, date=date, period=period, current=current
+        "cabinet.html", visits=visits, date=date, period=period, current=current, filtered=filtered
     )
 
 

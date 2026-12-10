@@ -344,21 +344,4 @@
 </section>
 {% endif %}
 
-{% if admin %}
-<script>
-document.getElementById('manage-promos').addEventListener('change', (event) => {
-    const scope = event.target;
-    if (!scope.matches('select[name="scope"]')) return;
-
-    const services = scope.form.elements.namedItem('service');
-    const selected = services.selectedOptions[0];
-    const personal = scope.value === 'master';
-    for (const option of services.querySelectorAll('[data-salon-only]')) {
-        option.hidden = personal;
-        option.disabled = personal;
-    }
-    if (selected?.disabled) services.value = '';
-});
-</script>
-{% endif %}
 {% endblock %}

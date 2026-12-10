@@ -187,6 +187,10 @@ def journal_materials():
         issues=issues.values(),
         featured=issue,
         most_viewed=most_viewed,
+        trends=_fetch_all(
+            "SELECT title, body FROM trends WHERE month=%s ORDER BY id DESC",
+            (month,),
+        ),
         brands=_fetch_all("SELECT * FROM brands ORDER BY name"),
         articles=_fetch_all(
             """

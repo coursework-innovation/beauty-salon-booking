@@ -10,7 +10,7 @@
     <img src="{{ url_for('static', filename='dottie/v25/booking-flowers.webp') }}" alt="" width="848" height="364">
     <div>
         <h1>{{ "Записать клиента" if g.user.role == "admin" else "Онлайн-запись" }}</h1>
-        <p>{{ "Выбери услугу, время и клиента." if g.user.role == "admin" else "Выбери услугу, день и свободное время." }}</p>
+        <p>{{ "Выбери клиента, услугу и время." if g.user.role == "admin" else "Выбери услугу, день и свободное время." }}</p>
     </div>
     <img src="{{ url_for('static', filename='dottie/v25/booking-flowers.webp') }}" alt="" width="848" height="364">
 </header>
@@ -21,6 +21,16 @@
 {% set master_image = selected_master.photo|default('', true) if selected_master else '' %}
 <div class="dottie-book-layout" data-booking-illustrations>
 <form class="dottie-filter dottie-book-controls" method="get" action="/book" aria-label="Поиск свободного времени">
+    {% if g.user.role == 'admin' and clients %}
+    <label>Клиент
+        <select name="client" required>
+            <option value="">Выбери клиента</option>
+            {% for client in clients %}
+            <option value="{{ client.id }}"{% if client.id == client_id %} selected{% endif %}>{{ client.name }} · {{ client.email }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    {% endif %}
     <label>Услуга
         <select name="service">
             <option value="">Выбери услугу</option>
@@ -60,12 +70,13 @@
 <div class="dottie-book-results">
 <p class="dottie-empty" data-booking-update hidden>Нажми «Показать время», чтобы обновить список свободных окон.</p>
 <div data-booking-times>
-{% if groups %}
+{% if g.user.role == 'admin' and not clients %}
+<p class="dottie-empty">Для записи нужен активный клиент.</p>
+{% elif g.user.role == 'admin' and client_id is none %}
+<p class="dottie-empty">Выбери клиента, чтобы увидеть его свободное время и цену.</p>
+{% elif groups %}
 <section class="dottie-section" aria-labelledby="book-times">
     <h2 id="book-times">Свободное время на {{ date.strftime('%d.%m.%Y') }}</h2>
-    {% if g.user.role == 'admin' and not clients %}
-        <p class="dottie-empty">Для записи нужен активный клиент.</p>
-    {% else %}
     <div class="dottie-grid">
         {% for group in groups %}
         <article class="card dottie-card">
@@ -77,14 +88,7 @@
                 <input type="hidden" name="service" value="{{ sid }}">
                 <input type="hidden" name="day" value="{{ date }}">
                 {% if g.user.role == 'admin' %}
-                <label>Клиент
-                    <select name="client" required>
-                        <option value="">Выбери клиента</option>
-                        {% for client in clients %}
-                        <option value="{{ client.id }}"{% if client.id == conflict_client %} selected{% endif %}>{{ client.name }} · {{ client.email }}</option>
-                        {% endfor %}
-                    </select>
-                </label>
+                <input type="hidden" name="client" value="{{ client_id }}">
                 {% endif %}
                 <fieldset>
                     <legend>Время начала</legend>
@@ -99,7 +103,6 @@
         </article>
         {% endfor %}
     </div>
-    {% endif %}
 </section>
 {% elif sid %}
 <p class="dottie-empty">Свободного времени на этот день нет. Попробуй другую дату или выбери любого мастера.</p>
@@ -110,7 +113,7 @@
 {% endif %}
 </div>
 </div>
-{% if conflict_client is not none %}
+{% if conflict %}
 <dialog class="dottie-book-conflict" data-booking-conflict open
         aria-labelledby="book-conflict-title" aria-describedby="book-conflict-message">
     <h2 id="book-conflict-title">Клиент уже записан</h2>

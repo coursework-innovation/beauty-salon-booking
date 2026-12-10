@@ -1,33 +1,75 @@
-# beauty-salon-booking
-Веб-приложение для записи на приём в салон красоты. Курсовой проект с использованием FastAPI, PostgreSQL и React.
+# Dottie — Beauty Booking
 
-### Обновление существующей базы Dottie
+Сайт записи в салон красоты. Приложение использует Python 3.12, Flask, Jinja и PostgreSQL 16. Docker Compose поднимает сервисы `web` и `db`.
 
-Для тома, где уже была услуга «Гель-лак», выполни из корня проекта:
+## Первый запуск в PowerShell
 
-```sh
-docker compose exec -T db psql -U beauty -d beauty -v ON_ERROR_STOP=1 < db/migrations/rename-nail-service.sql
+Открой Docker Desktop и запусти команды из отдельной папки. Пример скачивает рабочую ветку `dev`.
+
+```powershell
+git clone --branch dev https://github.com/coursework-innovation/beauty-salon-booking.git
+Set-Location beauty-salon-booking
 ```
 
-Услуга станет называться «Наращивание». Её ID и связанные записи сохранятся. В новой базе исходное название задаёт seed.
+Создай `.env` с уникальным паролем базы и ключом Flask длиной от 32 символов. При повторном запуске используй прежний `.env`, чтобы сохранить доступ к существующему тому и сессиям.
 
-### Полные выпуски журнала
+```powershell
+if (-not (Test-Path -LiteralPath .env)) {
+    $bookingPassword = [Guid]::NewGuid().ToString('N')
+    $bookingSecret = [Guid]::NewGuid().ToString('N') + [Guid]::NewGuid().ToString('N')
+    @("POSTGRES_PASSWORD=$bookingPassword", "SECRET_KEY=$bookingSecret") | Set-Content -Encoding ascii .env
+}
 
-Обложки доступны сразу после запуска. Чтобы включить чтение полных выпусков, положи исходные PDF в `instance/journal-issues/`, сохранив имена из списка в `salon/dottie_journal.py`. Docker Compose подключает папку `instance` к приложению. В ней также хранятся подготовленные страницы и трек, выбранный администратором.
-
-Для существующей базы добавь таблицу просмотров и обнови учебные советы в журнале.
-
-```sh
-docker compose exec -T db psql -U beauty -d beauty -v ON_ERROR_STOP=1 < db/migrations/journal-issue-views.sql
-docker compose exec web flask --app salon seed
+docker compose up -d --build --wait
+Invoke-RestMethod http://127.0.0.1:5000/health
+docker compose exec -T web flask --app salon seed
 ```
 
-### Защита от пересечения записей клиента
+Открой [страницу входа](http://127.0.0.1:5000/login). Первый `seed` печатает общий пароль учебных аккаунтов. Для входа используй `ivan@dottie.invalid` (клиент), `anna@dottie.invalid` (мастер) или `admin@dottie.invalid` (администратор). Повторный `seed` сохраняет старый пароль и визиты.
 
-Новый том получает ограничение `no_client_overlap` из `db/schema.sql`. Для существующего тома запусти обновление из корня проекта в период, когда запись в салон можно приостановить.
+Для отдельной репетиции задай в отдельном терминале другой проект Compose и свободный порт **до первого `up`**.
 
-```sh
-docker compose exec -T db psql -U beauty -d beauty -v ON_ERROR_STOP=1 < db/migrations/prevent-client-overlap.sql
+```powershell
+$env:COMPOSE_PROJECT_NAME = 'beauty-rehearsal'
+$env:BOOKING_PORT = '5096'
 ```
 
-Скрипт блокирует таблицу визитов на время обновления и сначала выводит все пересекающиеся пары с ID клиента и обоих визитов. Если найдены пересечения, PostgreSQL отклонит добавление ограничения и откатит миграцию. Передай список команде для согласования правок. После устранения пересечений скрипт можно запустить повторно. Миграция сохраняет все записи.
+В таком режиме используй `http://127.0.0.1:5096/` и тот же порт для `/health`. `docker compose stop` останавливает сервисы, а `docker compose up -d --wait` запускает их на том же томе. Проверь сохранность записи по шагам T16.
+
+## Обновление существующей базы
+
+Выполни команды из корня проекта в период, когда запись в салон можно приостановить. Для нового тома миграции уже учтены в начальной схеме и демоданных.
+
+```powershell
+docker compose stop web
+docker compose up -d --wait db
+
+foreach ($migration in 'rename-nail-service.sql', 'journal-issue-views.sql', 'prevent-client-overlap.sql') {
+    docker compose cp "db/migrations/$migration" "db:/tmp/$migration"
+    if ($LASTEXITCODE -ne 0) { throw "Не удалось скопировать $migration" }
+    docker compose exec -T db psql -U beauty -d beauty -v ON_ERROR_STOP=1 -f "/tmp/$migration"
+    if ($LASTEXITCODE -ne 0) { throw "Не удалось выполнить $migration" }
+}
+
+docker compose up -d --build --wait
+docker compose exec -T web flask --app salon seed
+```
+
+Первая миграция переименовывает «Гель-лак» в «Наращивание» с сохранением ID услуги и связанных записей. Вторая создаёт таблицу просмотров журнала. Третья выводит пересекающиеся записи клиентов и добавляет ограничение `no_client_overlap`. Если ограничение не добавилось, PostgreSQL откатывает эту миграцию. Передай список пересечений команде, согласуй исправления данных и повтори запуск.
+
+## Журнал
+
+Обложки доступны сразу. Для чтения выпусков положи исходные PDF в `instance/journal-issues/` с именами из `salon/dottie_journal.py`. Compose подключает `instance` к приложению. В этой же папке хранятся подготовленные страницы и трек, выбранный администратором.
+
+## Проверка
+
+После `seed` проверь роли, действующую цену Анны и ограничения базы. Пока учебная акция активна, «Наращивание» у Анны стоит 1 760 ₽. Оба счётчика пересечений должны быть равны нулю.
+
+```powershell
+docker compose cp db/checks.sql db:/tmp/booking-checks.sql
+docker compose exec -T db psql -U beauty -d beauty -v ON_ERROR_STOP=1 -f /tmp/booking-checks.sql
+```
+
+- [Сценарии приёмки](docs/acceptance.md)
+- [Маршруты и формы](docs/routes.md)
+- [ER-диаграмма PostgreSQL](docs/er.md)

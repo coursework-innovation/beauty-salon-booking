@@ -159,6 +159,11 @@ class SalonFlow(unittest.TestCase):
         self.assertIn('name="time" value="12:00"', html)
         manicure_id = rows("SELECT id FROM services WHERE name = %s", ("Маникюр",))[0][0]
         admin_booking = {**overlapping, "service": manicure_id, "client": client_id}
+        page = admin.get("/book", query_string=admin_booking)
+        self.assertEqual(page.status_code, 200)
+        html = page.get_data(as_text=True)
+        self.assertNotIn('name="time" value="11:30"', html)
+        self.assertIn('name="time" value="12:00"', html)
         conflict = self.post(admin, "/visits", 409, **admin_booking)
         html = conflict.get_data(as_text=True)
         self.assertIn("data-booking-conflict", html)
@@ -289,3 +294,106 @@ class SalonFlow(unittest.TestCase):
         profile = self.app.test_client().get(response.location)
         self.assertEqual(profile.status_code, 200)
         self.assertEqual(profile.get_data(as_text=True).count(body), 1)
+
+    def test_admin_sees_stored_first_visit_price_even_after_cancellation(self):
+        newcomer = self.app.test_client()
+        email = "first-visit@dottie.invalid"
+        self.post(
+            newcomer, "/register", 303,
+            name="Гость приёмки", email=email, password=DEMO_PASSWORD,
+        )
+        client_id = rows("SELECT id FROM users WHERE email=%s", (email,))[0][0]
+        manicure = rows("SELECT id FROM services WHERE name=%s", ("Маникюр",))[0][0]
+        date = self.current.date() + timedelta(days=10)
+        fields = {**self.booking(date, "11:00"), "service": manicure}
+        admin = self.login("admin")
+
+        page = admin.get("/book", query_string=fields)
+        self.assertEqual(page.status_code, 200)
+        self.assertNotIn('name="time" value=', page.get_data(as_text=True))
+
+        fields["client"] = client_id
+        page = admin.get("/book", query_string=fields)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("<b>1 200 ₽</b>", page.get_data(as_text=True))
+        self.post(admin, "/visits", 303, **fields)
+
+        visit_id, price = rows("SELECT id, price FROM visits WHERE client_id=%s", (client_id,))[0]
+        self.assertEqual(price, Decimal("1200.00"))
+        page = admin.get("/book", query_string={**fields, "time": "12:00"})
+        self.assertIn("<b>1 500 ₽</b>", page.get_data(as_text=True))
+        self.post(admin, f"/visits/{visit_id}/cancel", 303)
+
+        page = admin.get("/book", query_string=fields)
+        self.assertIn("<b>1 200 ₽</b>", page.get_data(as_text=True))
+        self.assertIn('name="time" value="11:00"', page.get_data(as_text=True))
+        self.post(admin, "/visits", 303, **fields)
+        self.assertEqual(
+            rows("SELECT price, status FROM visits WHERE client_id=%s ORDER BY id", (client_id,)),
+            [(Decimal("1200.00"), "cancelled"), (Decimal("1200.00"), "booked")],
+        )
+
+    def test_admin_must_resolve_bookings_before_disabling_master(self):
+        date = self.current.date() + timedelta(days=11)
+        starts = datetime.combine(date, time(11))
+        visit_id = self.insert_visit("ivan", "olga", starts)
+        uid = self.accounts["olga"]
+        admin = self.login("admin")
+        master = self.login("olga")
+        self.addCleanup(self.post, admin, "/manage/users", 303, id=uid, active="yes")
+
+        conflict = self.post(admin, "/manage/users", 409, id=uid, active="no")
+        self.assertIn("У мастера Ольга есть запланированные записи", conflict.get_data(as_text=True))
+        self.assertIn(f"/cabinet?day={date}#visit-{visit_id}", conflict.get_data(as_text=True))
+        self.assertEqual(master.get("/cabinet").status_code, 200)
+
+        self.post(admin, f"/visits/{visit_id}/cancel", 303)
+        self.post(admin, "/manage/users", 303, id=uid, active="no")
+        self.assertEqual(master.get("/cabinet").status_code, 302)
+        self.assertEqual(
+            rows("SELECT status, price FROM visits WHERE id=%s", (visit_id,)),
+            [("cancelled", Decimal("2200.00"))],
+        )
+
+    def test_client_can_filter_own_visits_by_day_and_week(self):
+        date = self.current.date() + timedelta(days=14)
+        starts = datetime.combine(date, time(11))
+        today = self.insert_visit("ivan", "anna", starts)
+        later = self.insert_visit("ivan", "anna", starts + timedelta(days=3))
+        other = self.insert_visit("alina", "olga", starts)
+        client = self.login("ivan")
+
+        for params, visible in (
+            ({"day": date, "period": 1}, {today}),
+            ({"day": date, "period": 7}, {today, later}),
+            ({}, {today, later}),
+        ):
+            with self.subTest(params=params):
+                page = client.get("/cabinet", query_string=params)
+                self.assertEqual(page.status_code, 200)
+                html = page.get_data(as_text=True)
+                for visit_id in (today, later, other):
+                    self.assertEqual(f'id="visit-{visit_id}"' in html, visit_id in visible)
+
+    def test_current_trend_is_public_in_journal(self):
+        admin = self.login("admin")
+        month = self.current.date().replace(day=1)
+        later = (month + timedelta(days=32)).replace(day=1)
+        self.post(
+            admin, "/manage/trends", 303, month=month.strftime("%Y-%m"),
+            title="Тренд для приёмки", body="Розовый полупрозрачный маникюр.",
+        )
+        self.post(
+            admin, "/manage/trends", 303, month=later.strftime("%Y-%m"),
+            title="Тренд следующего месяца", body="Будущая публикация.",
+        )
+
+        guest = self.app.test_client()
+        for path in ("/journal", "/journal/materials"):
+            with self.subTest(path=path):
+                page = guest.get(path)
+                self.assertEqual(page.status_code, 200)
+                html = page.get_data(as_text=True)
+                self.assertIn("Тренд для приёмки", html)
+                self.assertIn("Розовый полупрозрачный маникюр.", html)
+                self.assertNotIn("Тренд следующего месяца", html)

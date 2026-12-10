@@ -117,7 +117,36 @@ def user_update():
     active = request.form.get("active")
     if active not in ("yes", "no"):
         abort(400, "Выберите состояние аккаунта.")
-    with transaction() as connection, connection.cursor() as cursor:
+    with transaction() as connection, connection.cursor(cursor_factory=RealDictCursor) as cursor:
+        if active == "no":
+            cursor.execute(
+                """
+                SELECT u.name FROM masters AS m
+                JOIN users AS u USING (id)
+                WHERE m.id=%s
+                FOR UPDATE OF m
+                """,
+                (uid,),
+            )
+            master = cursor.fetchone()
+            if master:
+                visits = fetch_all(
+                    cursor,
+                    """
+                    SELECT v.id, v.starts, v.ends, c.name AS client, s.name AS service
+                    FROM visits AS v
+                    JOIN users AS c ON c.id=v.client_id
+                    JOIN services AS s ON s.id=v.service_id
+                    WHERE v.master_id=%s AND v.status='booked' AND v.ends > %s
+                    ORDER BY v.starts, v.id
+                    """,
+                    (uid, now()),
+                )
+                if visits:
+                    return render_template(
+                        "master_disable_conflict.html", master=master, visits=visits
+                    ), 409
+
         cursor.execute("UPDATE users SET active=%s WHERE id=%s", (active == "yes", uid))
         if not cursor.rowcount:
             abort(404)

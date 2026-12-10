@@ -42,7 +42,7 @@
 
 {% block head %}
     {{ super() }}
-    <link rel="stylesheet" href="{{ url_for('static', filename='dottie/promotions.css') }}">
+    <link rel="stylesheet" data-page-style href="{{ url_for('static', filename='dottie/promotions.css') }}">
 {% endblock %}
 
 {% block title %}Акции — Dottie{% endblock %}
