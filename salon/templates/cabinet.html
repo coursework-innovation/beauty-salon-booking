@@ -75,7 +75,7 @@
 {% block head %}
     {{ super() }}
     {% if role == 'client' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='dottie/cabinet.css') }}">
+    <link rel="stylesheet" data-page-style href="{{ url_for('static', filename='dottie/cabinet.css') }}">
     {% endif %}
 {% endblock %}
 

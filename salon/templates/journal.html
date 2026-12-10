@@ -3,8 +3,7 @@
 
 {% block head %}
     {{ super() }}
-    <link rel="stylesheet" href="{{ url_for('static', filename='dottie/journal.css') }}">
-    <script defer src="{{ url_for('static', filename='dottie/journal.js') }}"></script>
+    <link rel="stylesheet" data-page-style href="{{ url_for('static', filename='dottie/journal.css') }}">
 {% endblock %}
 
 {% block title %}Журнал — Dottie{% endblock %}
