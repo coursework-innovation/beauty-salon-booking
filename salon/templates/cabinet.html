@@ -1,5 +1,5 @@
 {% extends "_dottie_page.html" %}
-{% from "parts.html" import token with context %}
+{% from "parts.html" import admin_navigation, token with context %}
 {% from "_service_art.html" import service_art as catalog_art %}
 {% from "_dottie_editorial.html" import service_art as category_art %}
 {% set role = g.user.role %}
@@ -22,7 +22,8 @@
 
         <div class="dottie-actions">
             {% if visit.status == 'booked' and (role == 'admin' or (role == 'client' and visit.client_id == g.user.id and (visit.starts - current).total_seconds() >= 7200)) %}
-            <form method="post" action="/visits/{{ visit.id }}/cancel">
+            <form method="post" action="{{ url_for('visits.cancel', visit_id=visit.id,
+                day=date if filtered else none, period=period if filtered else none) }}">
                 {{ token() }}
                 <button type="submit" class="outline">Отменить запись</button>
             </form>
@@ -84,15 +85,18 @@
 {% block content %}
 <header class="dottie-heading">
     <h1>{{ 'Мои записи' if role == 'client' else 'Календарь записей' }}</h1>
+    {% if role == 'admin' %}
+    {{ admin_navigation('visits.cabinet') }}
+    {% else %}
     <nav class="dottie-actions" aria-label="Действия в кабинете">
         {% if role == 'client' %}
         <a class="btn" href="/book">Новая запись ↗</a>
         {% else %}
         <a href="/manage">Управление</a>
         <a href="/manage/stats">Статистика</a>
-        {% if role == 'admin' %}<a class="btn" href="/book">Записать ↗</a>{% endif %}
         {% endif %}
     </nav>
+    {% endif %}
 </header>
 
 <form class="dottie-filter" method="get" action="/cabinet" aria-label="Период календаря">

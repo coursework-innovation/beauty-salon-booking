@@ -35,17 +35,34 @@ export default function setupSiteControls() {
     const settings = document.querySelector('[data-radio-settings]');
     document.querySelector('[data-radio-open]')?.addEventListener('click', () => settings.showModal());
 
-    document.getElementById('manage-promos')?.addEventListener('change', (event) => {
-        const scope = event.target;
-        if (!scope.matches('select[name="scope"]')) return;
-
-        const services = scope.form.elements.namedItem('service');
-        const selected = services.selectedOptions[0];
-        const personal = scope.value === 'master';
-        for (const option of services.querySelectorAll('[data-salon-only]')) {
-            option.hidden = personal;
-            option.disabled = personal;
+    for (const dialog of document.querySelectorAll('[data-manage-dialog]')) {
+        if (typeof dialog.showModal !== 'function') {
+            continue;
         }
-        if (selected?.disabled) services.value = '';
-    });
+
+        const trigger = document.querySelector('[aria-controls="' + dialog.id + '"]');
+        trigger?.closest('[data-master-add-trigger]')?.addEventListener('submit', event => {
+            event.preventDefault();
+            dialog.showModal();
+        });
+        dialog.addEventListener('close', () => trigger?.focus());
+
+        if (dialog.open) {
+            dialog.removeAttribute('open');
+            dialog.showModal();
+        }
+    }
+
+    for (const scope of document.querySelectorAll('[data-promo-scope]')) {
+        scope.addEventListener('change', () => {
+            const services = scope.form.elements.namedItem('service');
+            const selected = services.selectedOptions[0];
+            const personal = scope.value === 'master';
+            for (const option of services.querySelectorAll('[data-salon-only]')) {
+                option.hidden = personal;
+                option.disabled = personal;
+            }
+            if (selected?.disabled) services.value = '';
+        });
+    }
 }

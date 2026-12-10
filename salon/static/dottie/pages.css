@@ -31,6 +31,31 @@
     margin: 0 0 16px;
 }
 
+.dottie-admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px clamp(14px, 2.8vw, 26px);
+    margin-block-start: 8px;
+}
+
+.dottie-admin-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+    text-underline-offset: .25em;
+}
+
+.dottie-admin-nav a:hover {
+    text-decoration: underline;
+}
+
+.dottie-admin-nav a[aria-current="page"] {
+    color: #a32d55;
+    text-decoration: underline 2px var(--dottie-pink);
+}
+
 body:has(.dottie-cover-v25) .container {
     max-width: none;
     padding: 0 0 24px;
@@ -899,6 +924,148 @@ html:has(.dottie-master-dialog[open]) {
 
 .dottie-detail-body {
     padding: 4px 18px 18px;
+}
+
+.dottie-manage-music {
+    margin-block-end: clamp(24px, 3.5vw, 36px);
+}
+
+.dottie-manage-master {
+    padding: clamp(18px, 4vw, 34px);
+    border: 1px solid var(--line);
+    border-inline-start: 4px solid var(--dottie-pink);
+    background: linear-gradient(110deg, var(--dottie-paper), var(--soft));
+}
+
+.dottie-manage-master-top,
+.dottie-manage-selected {
+    display: flex;
+    align-items: center;
+    gap: 12px 18px;
+}
+
+.dottie-manage-master-top {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.dottie-manage-master-top > :first-child {
+    flex: 1 1 280px;
+    min-width: 0;
+}
+
+.dottie-manage-master-top h2 {
+    margin: 0 0 6px;
+    color: var(--dottie-ink);
+    font-size: clamp(1.65rem, 3vw, 2.45rem);
+    letter-spacing: -.035em;
+}
+
+.dottie-manage-master-top p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.dottie-manage-selected {
+    min-width: 0;
+    padding: 8px 14px 8px 8px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    overflow-wrap: anywhere;
+}
+
+.dottie-manage-selected img {
+    flex: none;
+    object-fit: cover;
+    border-radius: 2px;
+}
+
+.dottie-manage-selected :is(strong, span) {
+    display: block;
+}
+
+.dottie-manage-selected span {
+    font-size: .9rem;
+}
+
+.dottie-manage-master .dottie-manage-picker {
+    margin: 18px 0 16px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.dottie-manage-picker .btn {
+    background: var(--dottie-ink);
+    color: white;
+}
+
+.dottie-manage-picker .btn:hover {
+    background: #a32d55;
+}
+
+html:has(.dottie-manage-dialog:modal) {
+    overflow: hidden;
+}
+
+.dottie-manage-dialog {
+    width: min(860px, calc(100% - 24px));
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--line);
+    background: var(--dottie-paper);
+    color: var(--text);
+    text-align: start;
+}
+
+.dottie-manage-dialog-compact {
+    width: min(500px, calc(100% - 24px));
+}
+
+.dottie-manage-dialog[open]:not(:modal) {
+    position: static;
+    margin: 16px auto;
+}
+
+.dottie-manage-dialog::backdrop {
+    background: #492d3966;
+}
+
+.dottie-manage-dialog-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: clamp(14px, 3vw, 24px);
+    border-bottom: 1px solid var(--line);
+    background: var(--dottie-paper);
+}
+
+.dottie-manage-dialog-heading h2 {
+    margin: 0;
+    color: var(--dottie-ink);
+    font-size: clamp(1.35rem, 3.2vw, 2rem);
+    overflow-wrap: anywhere;
+}
+
+.dottie-manage-dialog-heading .outline {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    font-size: 1.4rem;
+}
+
+.dottie-manage-dialog-body {
+    padding: clamp(14px, 3vw, 24px);
+}
+
+.dottie-manage-dialog-compact .dottie-form {
+    margin: 0;
 }
 
 .dottie-service-master {

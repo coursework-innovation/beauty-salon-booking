@@ -1,18 +1,23 @@
 {% extends "_dottie_page.html" %}
-{% from "parts.html" import cost %}
+{% from "parts.html" import admin_navigation, cost %}
 {% from "parts.html" import token with context %}
 {% from "_dottie_editorial.html" import service_art %}
 
 {% block title %}{{ "Записать клиента" if g.user.role == "admin" else "Записаться" }} — Dottie{% endblock %}
 
 {% block content %}
-<header class="dottie-heading dottie-book-heading">
-    <img src="{{ url_for('static', filename='dottie/v25/booking-flowers.webp') }}" alt="" width="848" height="364">
-    <div>
-        <h1>{{ "Записать клиента" if g.user.role == "admin" else "Онлайн-запись" }}</h1>
-        <p>{{ "Выбери клиента, услугу и время." if g.user.role == "admin" else "Выбери услугу, день и свободное время." }}</p>
+<header class="dottie-heading">
+    <div class="dottie-book-heading">
+        <img src="{{ url_for('static', filename='dottie/v25/booking-flowers.webp') }}" alt="" width="848" height="364">
+        <div>
+            <h1>{{ "Записать клиента" if g.user.role == "admin" else "Онлайн-запись" }}</h1>
+            <p>{{ "Выбери клиента, услугу и время." if g.user.role == "admin" else "Выбери услугу, день и свободное время." }}</p>
+        </div>
+        <img src="{{ url_for('static', filename='dottie/v25/booking-flowers.webp') }}" alt="" width="848" height="364">
     </div>
-    <img src="{{ url_for('static', filename='dottie/v25/booking-flowers.webp') }}" alt="" width="848" height="364">
+    {% if g.user.role == 'admin' %}
+    {{ admin_navigation('visits.book') }}
+    {% endif %}
 </header>
 
 {% set selected_service = services|selectattr('id', 'equalto', sid)|first|default(none) %}

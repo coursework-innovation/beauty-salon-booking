@@ -54,6 +54,7 @@ def picture(value):
 def panel():
     admin = g.user["role"] == "admin"
     selected = request.args.get("master", "").strip()
+    master_form_open = admin and request.args.get("add_master") == "1"
     with transaction() as connection, connection.cursor(cursor_factory=RealDictCursor) as cursor:
         staff = []
         users = []
@@ -61,7 +62,12 @@ def panel():
         mid = g.user["id"]
         if admin:
             staff = fetch_all(
-                cursor, "SELECT u.id, u.name FROM users AS u JOIN masters AS m USING (id) ORDER BY u.name, u.id"
+                cursor,
+                """
+                SELECT u.id, u.name, u.active
+                FROM users AS u JOIN masters AS m USING (id)
+                ORDER BY u.active DESC, u.name, u.id
+                """,
             )
             mid = number(selected) if selected else (staff[0]["id"] if staff else None)
             users = fetch_all(cursor, "SELECT id, name, email, role, active FROM users ORDER BY id")
@@ -104,7 +110,8 @@ def panel():
     return render_template(
         "manage.html", admin=admin, staff=staff, mid=mid, profile=profile, users=users,
         services=services, tariffs=tariffs, shifts=shifts, promos=promos, works=works,
-        brands=brands, trends=trends,
+        brands=brands, trends=trends, master_form_open=master_form_open,
+        master_settings_open=admin and bool(selected) and not master_form_open,
     )
 
 

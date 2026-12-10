@@ -258,18 +258,25 @@ def reserve_visit(master_id, service_id, starts, client_id, is_admin):
         return cursor.fetchone()["id"]
 
 
+def cabinet_filters():
+    raw_day = request.args.get("day")
+    date = day(raw_day) if raw_day is not None else None
+    raw_period = request.args.get("period")
+    if raw_period is not None and raw_period not in ("1", "7"):
+        abort(400, "Выберите календарь на день или неделю.")
+    period = int(raw_period) if raw_period is not None else None
+    return date, period
+
+
 @bp.get("/cabinet")
 @roles("client", "master", "admin")
 def cabinet():
     current = now()
-    date = day(request.args.get("day", current.date().isoformat()))
-    period = request.args.get("period", "1")
-    if period not in ("1", "7"):
-        abort(400, "Выберите календарь на день или неделю.")
-    period = int(period)
-
+    date, period = cabinet_filters()
     role = g.user["role"]
-    filtered = role != "client" or "day" in request.args or "period" in request.args
+    filtered = role != "client" or date is not None or period is not None
+    date = date or current.date()
+    period = period or 1
     conditions = []
     params = []
     if filtered:
@@ -316,6 +323,7 @@ def locked_visit(cursor, visit_id):
 @bp.post("/visits/<int:visit_id>/cancel")
 @roles("client", "admin")
 def cancel(visit_id):
+    date, period = cabinet_filters()
     is_client = g.user["role"] == "client"
     with transaction() as connection, connection.cursor(cursor_factory=RealDictCursor) as cursor:
         visit = locked_visit(cursor, visit_id)
@@ -328,7 +336,9 @@ def cancel(visit_id):
         cursor.execute("UPDATE visits SET status='cancelled' WHERE id=%s", (visit_id,))
 
     flash("Запись отменена.")
-    return redirect(url_for("visits.cabinet", day=visit["starts"].date().isoformat()), code=303)
+    if not is_client and date is None and period is None:
+        date = visit["starts"].date()
+    return redirect(url_for("visits.cabinet", day=date, period=period), code=303)
 
 
 @bp.post("/visits/<int:visit_id>/complete")

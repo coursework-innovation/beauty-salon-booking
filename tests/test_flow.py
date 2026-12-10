@@ -5,9 +5,10 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, time, timedelta
 from decimal import Decimal
+from html import escape
 from threading import Barrier
 from unittest.mock import patch
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
 
 from psycopg2.errors import DeadlockDetected, ExclusionViolation
 
@@ -375,6 +376,34 @@ class SalonFlow(unittest.TestCase):
                 for visit_id in (today, later, other):
                     self.assertEqual(f'id="visit-{visit_id}"' in html, visit_id in visible)
 
+    def test_cancelling_visit_preserves_cabinet_filter(self):
+        starts = datetime.combine(self.current.date() + timedelta(days=21), time(12))
+        first = self.insert_visit("ivan", "anna", starts)
+        second = self.insert_visit("ivan", "anna", starts + timedelta(days=1))
+        third = self.insert_visit("ivan", "anna", starts + timedelta(days=3))
+        client = self.login("ivan")
+
+        for params, cancelled, remaining in (
+            ({}, first, second),
+            ({"day": starts.date(), "period": 7}, second, third),
+        ):
+            with self.subTest(params=params):
+                query = f"?{urlencode(params)}" if params else ""
+                cabinet = f"/cabinet{query}"
+                action = f"/visits/{cancelled}/cancel{query}"
+                page = client.get(cabinet)
+                self.assertEqual(page.status_code, 200)
+                self.assertIn(f'action="{escape(action)}"', page.get_data(as_text=True))
+
+                response = self.post(client, action, 303)
+                self.assertEqual(response.location, cabinet)
+                updated = client.get(response.location)
+                self.assertEqual(updated.status_code, 200)
+                active, history = updated.get_data(as_text=True).split('<h2 id="past-visits">', 1)
+                self.assertIn(f'id="visit-{remaining}"', active)
+                self.assertNotIn(f'id="visit-{cancelled}"', active)
+                self.assertIn(f'id="visit-{cancelled}"', history)
+
     def test_current_trend_is_public_in_journal(self):
         admin = self.login("admin")
         month = self.current.date().replace(day=1)
@@ -397,3 +426,58 @@ class SalonFlow(unittest.TestCase):
                 self.assertIn("Тренд для приёмки", html)
                 self.assertIn("Розовый полупрозрачный маникюр.", html)
                 self.assertNotIn("Тренд следующего месяца", html)
+
+    def test_management_selects_master_without_changing_salon_promotions(self):
+        admin = self.login("admin")
+        anna = self.accounts["anna"]
+        date = self.current.date() + timedelta(days=60)
+        promo = dict(service=self.extensions, begins=date, ends=date, discount=5)
+        self.post(admin, "/manage/promos", 303, **promo, scope="master", master=anna,
+                  title="Личная акция Анны")
+        self.post(admin, "/manage/promos", 303, **promo, scope="salon", title="Общая акция")
+
+        create_form = 'action="/manage/masters" aria-label="Новый мастер"'
+        open_settings = r'<dialog[^>]+id="manage-master-settings"[^>]+data-manage-dialog open>'
+        open_add = r'<dialog[^>]+id="manage-master-add"[^>]+data-manage-dialog open>'
+        catalog = admin.get("/masters").get_data(as_text=True)
+        self.assertIn(create_form, catalog)
+        self.assertNotRegex(catalog, open_add)
+        self.assertNotRegex(admin.get("/manage").get_data(as_text=True), open_settings)
+        add_page = admin.get("/manage", query_string={"master": anna, "add_master": 1})
+        self.assertRegex(add_page.get_data(as_text=True), open_add)
+        self.assertNotRegex(add_page.get_data(as_text=True), open_settings)
+
+        selected = admin.get("/manage", query_string={"master": anna})
+        self.assertEqual(selected.status_code, 200)
+        html = selected.get_data(as_text=True)
+        self.assertIn("Личная акция Анны", html)
+        self.assertIn("Общая акция", html)
+        self.assertIn(create_form, html)
+        self.assertRegex(html, open_settings)
+        self.assertIn("Настройки мастера — Анна", html)
+
+        created = self.post(
+            admin, "/manage/masters", 303, name="Мастер для проверки управления",
+            specialty="Стрижки", email="manage-master@dottie.invalid", password=DEMO_PASSWORD,
+        )
+        self.assertRegex(created.location, r"^/manage\?master=\d+$")
+        page = admin.get(created.location)
+        self.assertEqual(page.status_code, 200)
+        html = page.get_data(as_text=True)
+        self.assertIn("<strong>Мастер для проверки управления</strong>", html)
+        self.assertRegex(html, open_settings)
+        self.assertIn("Настройки мастера — Мастер для проверки управления", html)
+        self.assertIn("Изменения сохранены.", html)
+        self.assertIn("Для личной акции нужна услуга в тарифах мастера.", html)
+        self.assertIn("Общая акция", html)
+        self.assertNotIn("Личная акция Анны", html)
+
+        master = self.login("manage-master")
+        page = master.get("/manage")
+        self.assertEqual(page.status_code, 200)
+        self.assertNotIn(create_form, page.get_data(as_text=True))
+        self.assertIn("Профиль и запись", page.get_data(as_text=True))
+        self.post(master, "/manage/masters", 403)
+
+        for viewer in (self.app.test_client(), self.login("ivan"), master):
+            self.assertNotIn("Добавить мастера", viewer.get("/masters").get_data(as_text=True))

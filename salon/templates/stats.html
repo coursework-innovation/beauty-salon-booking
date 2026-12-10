@@ -1,11 +1,17 @@
 {% extends "_dottie_page.html" %}
+{% from "parts.html" import admin_navigation %}
 
 {% block title %}Статистика — Dottie{% endblock %}
 
 {% block content %}
 <header class="dottie-heading">
+    {% if g.user.role == 'admin' %}
+    <h1>Статистика салона</h1>
+    {{ admin_navigation('manage.stats') }}
+    {% else %}
     <a class="back-link" href="/manage">← Управление</a>
-    <h1>Статистика {{ 'мастера' if g.user.role == 'master' else 'салона' }}</h1>
+    <h1>Статистика мастера</h1>
+    {% endif %}
 </header>
 
 <form class="dottie-filter" method="get" action="/manage/stats" aria-label="Период отчёта">

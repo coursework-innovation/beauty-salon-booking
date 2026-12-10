@@ -2,6 +2,7 @@
 {% from "dottie-controls.html" import budget_field %}
 {% from "parts.html" import service_select %}
 {% from "_dottie_masters.html" import dialog, portrait %}
+{% from "_master_management.html" import add_master with context %}
 
 {% block title %}Мастера — Dottie{% endblock %}
 
@@ -11,6 +12,11 @@
         <img src="{{ url_for('static', filename='dottie/v25/our-masters.webp') }}" alt="Мастера" width="681" height="127">
     </h1>
     <p>Выбери услугу, сравни цены и посмотри работы мастеров.</p>
+    {% if g.user and g.user.role == 'admin' %}
+    <div class="dottie-center-action">
+        {{ add_master() }}
+    </div>
+    {% endif %}
 </header>
 
 <form class="dottie-filter" method="get" action="/masters" aria-label="Фильтры каталога">
