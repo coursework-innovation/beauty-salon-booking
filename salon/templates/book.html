@@ -81,7 +81,7 @@
                     <select name="client" required>
                         <option value="">Выбери клиента</option>
                         {% for client in clients %}
-                        <option value="{{ client.id }}">{{ client.name }} · {{ client.email }}</option>
+                        <option value="{{ client.id }}"{% if client.id == conflict_client %} selected{% endif %}>{{ client.name }} · {{ client.email }}</option>
                         {% endfor %}
                     </select>
                 </label>
@@ -110,5 +110,15 @@
 {% endif %}
 </div>
 </div>
+{% if conflict_client is not none %}
+<dialog class="dottie-book-conflict" data-booking-conflict open
+        aria-labelledby="book-conflict-title" aria-describedby="book-conflict-message">
+    <h2 id="book-conflict-title">Клиент уже записан</h2>
+    <p id="book-conflict-message">В это время у клиента уже назначена другая процедура.</p>
+    <form method="dialog">
+        <button class="btn dottie-pink-button" autofocus>Выбрать другое время</button>
+    </form>
+</dialog>
+{% endif %}
 </div>
 {% endblock %}

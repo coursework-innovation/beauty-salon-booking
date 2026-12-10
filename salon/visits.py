@@ -12,6 +12,7 @@ from flask import (
     request,
     url_for,
 )
+from psycopg2 import IntegrityError
 from psycopg2.extras import RealDictCursor
 
 from .auth import roles
@@ -93,6 +94,10 @@ def book():
     service = request.args.get("service", "").strip()
     sid = number(service) if service else None
     mid = request.args.get("master", type=int)
+    return booking_page(current, date, sid, mid)
+
+
+def booking_page(current, date, sid, mid, *, conflict_client=None):
     client_id = g.user["id"] if g.user["role"] == "client" else None
 
     with transaction() as connection, connection.cursor(cursor_factory=RealDictCursor) as cursor:
@@ -127,7 +132,7 @@ def book():
                 if mid is not None and offer["master_id"] != mid:
                     continue
                 starts = available_starts(
-                    cursor, offer["master_id"], date, offer["duration"], current, client_id
+                    cursor, offer["master_id"], date, offer["duration"], current, client_id or conflict_client
                 )
                 if starts:
                     times = [slot.strftime("%H:%M") for slot in starts]
@@ -150,6 +155,7 @@ def book():
         date=date,
         clients=clients,
         first_visit=first_visit,
+        conflict_client=conflict_client,
     )
 
 
@@ -167,6 +173,29 @@ def create():
     elif request.form.get("client") and number(request.form["client"]) != client_id:
         abort(403)
 
+    try:
+        visit_id = reserve_visit(master_id, service_id, starts, client_id, is_admin)
+    except IntegrityError as error:
+        if error.diag.constraint_name != "no_client_overlap":
+            raise
+        visit_id = None
+
+    if visit_id is None:
+        if is_admin:
+            return booking_page(
+                now(), date, service_id, master_id, conflict_client=client_id
+            ), 409
+        abort(409, CLIENT_OVERLAP_MESSAGE)
+
+    current_app.logger.info("Создана запись id=%s", visit_id)
+    flash(f"Запись №{visit_id} создана.")
+    if is_admin:
+        return redirect(url_for("visits.cabinet", day=date.isoformat()), code=303)
+    return redirect(url_for("visits.cabinet"), code=303)
+
+
+def reserve_visit(master_id, service_id, starts, client_id, is_admin):
+    date = starts.date()
     with transaction() as connection, connection.cursor(cursor_factory=RealDictCursor) as cursor:
         cursor.execute(
             "SELECT id FROM users WHERE id=%s AND role='client' AND active FOR NO KEY UPDATE",
@@ -202,7 +231,7 @@ def create():
             (client_id, ends, starts),
         )
         if cursor.fetchone():
-            abort(409, CLIENT_OVERLAP_MESSAGE)
+            return None
 
         price = first_visit_offer(offer, is_first_visit(cursor, client_id))["price"]
         cursor.execute(
@@ -220,13 +249,7 @@ def create():
                 price,
             ),
         )
-        visit_id = cursor.fetchone()["id"]
-
-    current_app.logger.info("Создана запись id=%s", visit_id)
-    flash(f"Запись №{visit_id} создана.")
-    if is_admin:
-        return redirect(url_for("visits.cabinet", day=date.isoformat()), code=303)
-    return redirect(url_for("visits.cabinet"), code=303)
+        return cursor.fetchone()["id"]
 
 
 @bp.get("/cabinet")

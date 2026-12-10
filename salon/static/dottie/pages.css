@@ -568,6 +568,28 @@ a.dottie-magazine:hover {
     margin-top: 8px;
 }
 
+.dottie-book-conflict {
+    position: fixed;
+    inset: 0;
+    width: min(420px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: clamp(16px, 4vw, 28px);
+    overflow: auto;
+    border: 1px solid var(--dottie-pink);
+    background: var(--dottie-paper);
+    color: var(--text);
+}
+
+.dottie-book-conflict::backdrop {
+    background: #44233475;
+}
+
+.dottie-book-conflict h2 {
+    margin: 0;
+    color: var(--dottie-ink);
+}
+
 .dottie-section {
     margin-block: 36px;
     scroll-margin-top: 20px;

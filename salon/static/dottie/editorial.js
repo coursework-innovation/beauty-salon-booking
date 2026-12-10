@@ -75,6 +75,16 @@
     const empty = booking.querySelector('[data-booking-art-empty]');
     const times = booking.querySelector('[data-booking-times]');
     const update = booking.querySelector('[data-booking-update]');
+    const conflict = booking.querySelector('[data-booking-conflict]');
+    if (conflict && typeof conflict.showModal === 'function') {
+        conflict.removeAttribute('open');
+        conflict.showModal();
+        conflict.addEventListener('close', () => {
+            const nextField = times.querySelector('input[name="time"]') ?? form.elements.namedItem('day');
+            nextField.focus();
+        }, {once: true});
+    }
+
     const filters = ['service', 'master', 'day'].map((name) => form.elements.namedItem(name));
     const initial = filters.map((input) => input.value);
     const choices = ['service', 'master'].map((name) => {
