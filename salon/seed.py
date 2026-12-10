@@ -97,7 +97,6 @@ def seed():
     password = token_urlsafe(18)
 
     with transaction() as connection, connection.cursor() as cursor:
-        # метка и данные сохраняются одной транзакцией, в том числе при параллельном запуске seed
         if not claim_seed_version(cursor, VERSION):
             add_care_tips(cursor)
             click.echo("Демоданные уже загружены.")

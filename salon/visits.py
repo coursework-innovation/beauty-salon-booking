@@ -62,7 +62,6 @@ def available_starts(cursor, master_id, date, minutes, current, client_id=None):
     if close - start < duration:
         return []
 
-    # Booking forms submit minutes, even if an older shift includes seconds.
     minute = start.replace(second=0, microsecond=0)
     if minute < start:
         start = minute + timedelta(minutes=1)
@@ -137,7 +136,6 @@ def booking_page(current, date, sid, mid, client_id, *, conflict=False):
             }
             for offer in offers
         }
-        # A master from a previous service must not filter this service's slots.
         if mid not in staff:
             mid = None
 
@@ -212,7 +210,6 @@ def reserve_visit(master_id, service_id, starts, client_id, is_admin):
                 abort(400, "Выберите активного клиента.")
             abort(403)
 
-        # Serialize bookings for this master before reading the price and availability.
         cursor.execute("SELECT id FROM masters WHERE id=%s FOR UPDATE", (master_id,))
         if cursor.fetchone() is None:
             abort(404, "Мастер не найден.")
