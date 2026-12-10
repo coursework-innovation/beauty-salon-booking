@@ -29,7 +29,8 @@ class FormValidation(unittest.TestCase):
         self.assertEqual(day("2028-02-29"), date(2028, 2, 29))
         self.assert_rejected(day, ("", None, "2026-02-29", "2026-02-30"))
         self.assertEqual(clock("10:30"), time(10, 30))
-        self.assert_rejected(clock, ("24:00", "10:60", "10:30:01", "10:30+03:00"))
+        self.assertEqual(clock("00:00"), time(0, 0))
+        self.assert_rejected(clock, ("24:00", "T2400", "10:60", "10:30:01", "10:30+03:00"))
 
     def test_auth_form_fields(self):
         app = Flask(__name__)
