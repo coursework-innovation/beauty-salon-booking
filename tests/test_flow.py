@@ -155,7 +155,15 @@ class SalonFlow(unittest.TestCase):
         html = page.get_data(as_text=True)
         self.assertNotIn('name="time" value="11:30"', html)
         self.assertIn('name="time" value="12:00"', html)
-        self.post(admin, "/visits", 409, **overlapping, client=client_id)
+        manicure_id = rows("SELECT id FROM services WHERE name = %s", ("Маникюр",))[0][0]
+        admin_booking = {**overlapping, "service": manicure_id, "client": client_id}
+        conflict = self.post(admin, "/visits", 409, **admin_booking)
+        html = conflict.get_data(as_text=True)
+        self.assertIn("data-booking-conflict", html)
+        self.assertIn("В это время у клиента уже назначена другая процедура.", html)
+        self.assertIn(f'<option value="{client_id}" selected>Иван', html)
+        self.assertIn(f'name="service" value="{manicure_id}"', html)
+        self.assertIn('name="time" value="12:00"', html)
         self.post(customer, "/visits", 303, **self.booking(date, "12:00", master=other_master))
 
     def test_roles_and_ownership(self):
