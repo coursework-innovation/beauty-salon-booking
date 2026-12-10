@@ -1,43 +1,123 @@
 {% extends "_dottie_page.html" %}
-{% from "_dottie_editorial.html" import magazines %}
+{% from "_journal_banner.html" import edition_link %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='dottie/journal.css') }}">
+    <script defer src="{{ url_for('static', filename='dottie/journal.js') }}"></script>
+{% endblock %}
 
 {% block title %}Журнал — Dottie{% endblock %}
 
 {% block content %}
-<header class="dottie-journal-banner dottie-journal-page-banner">
-    {% for edition in magazines %}
-    <img class="dottie-magazine dottie-magazine-{{ loop.index }}"
-         src="{{ url_for('static', filename='dottie/v25/' ~ edition) }}" alt="">
-    {% endfor %}
-    <div class="dottie-journal-banner-center">
-        <h1 class="dottie-journal-title" lang="en">BEAUTY <span>journal</span></h1>
-        <a class="btn dottie-pink-button" href="{{ url_for('public.journal_materials') }}">Читать материалы →</a>
+<div class="journal-content" data-journal-library data-journal-csrf="{{ csrf() }}">
+<section class="journal-library" id="journal-library" aria-labelledby="journal-library-title">
+    <div class="journal-library-heading">
+        <h1 id="journal-library-title">Журналы <span lang="en">Dottie</span></h1>
+        <p id="journal-library-hint">Нажми на обложку или перетащи её в центр.</p>
     </div>
-</header>
-
-<section class="dottie-section" aria-label="Выпуски Beauty Journal" data-dottie-journal>
-    <ul class="dottie-journal-strip">
-        {% for edition in magazines %}
-        <li>
-            <button type="button" class="dottie-journal-issue" aria-label="Открыть выпуск {{ loop.index }}"
-                    data-issue="{{ loop.index }}" aria-haspopup="dialog" aria-controls="dottie-issue">
-                <img src="{{ url_for('static', filename='dottie/v25/' ~ edition) }}" alt="" loading="lazy">
-            </button>
-        </li>
+    <div class="journal-wheel" aria-describedby="journal-library-hint" data-journal-wheel
+         style="--journal-paper: url('{{ url_for('static', filename='dottie/v25/journal-paper.jpg') }}')">
+        <div class="journal-wheel-glints" aria-hidden="true">
+            {% for x, y, size, delay in [(12, 11, 2.1, 1), (88, 15, 2.4, 3.6), (34, 36, 3.5, 0.4),
+                                          (66, 34, 2.7, 2.5), (31, 54, 2, 4.4), (70, 51, 3.7, 1.7),
+                                          (37, 70, 2.8, 3.2), (64, 68, 3.2, 4.9), (10, 87, 1.9, 2),
+                                          (91, 86, 2.3, 0.7)] %}
+            <span class="dottie-sparkle" style="--x:{{ x }}%;--y:{{ y }}%;--size:{{ size }}cqi;--delay:-{{ delay }}s"></span>
+            {% endfor %}
+        </div>
+        <div class="journal-drop" aria-hidden="true" data-journal-drop>
+            <span class="journal-drop-star">✦</span>
+            <span>Открыть<br>журнал</span>
+        </div>
+        {% for issue in issues %}
+        <a class="journal-cover" {{ edition_link(issue) }}
+           style="--angle: {{ 360 * loop.index0 / loop.length }}deg" draggable="false">
+            <img src="{{ url_for('static', filename=issue.cover_asset) }}" alt="" loading="lazy" draggable="false">
+        </a>
         {% endfor %}
-    </ul>
-    <dialog id="dottie-issue" class="dottie-issue-dialog" aria-labelledby="dottie-issue-title">
-        <form method="dialog" class="dottie-issue-controls">
-            <h2 id="dottie-issue-title"></h2>
-            <button type="submit" class="outline" aria-label="Закрыть выпуск" autofocus>×</button>
-        </form>
-        <img data-issue-image alt="">
-    </dialog>
-    {% if g.user and g.user.role in ('master', 'admin') %}
-    <div class="dottie-actions dottie-journal-publish">
-        <a class="btn dottie-pink-button" href="{{ url_for('manage.panel', publication='article', _anchor='manage-articles') }}">Добавить запись в журнал</a>
-        <a class="outline" href="{{ url_for('manage.panel', publication='tip', _anchor='manage-articles') }}">Добавить совет</a>
     </div>
+</section>
+
+{% include "_journal_reader.html" %}
+
+<section class="dottie-section" id="journal-trends" aria-labelledby="journal-trends-title">
+    <h2 id="journal-trends-title">Тренды месяца</h2>
+
+    <article class="journal-featured" aria-labelledby="journal-featured-title">
+        <div class="journal-featured-heading">
+            <div>
+                <p class="journal-featured-label">{{ 'Самый читаемый за месяц' if most_viewed else 'Выбор Dottie' }}</p>
+                <h3 id="journal-featured-title">{{ featured.title }}</h3>
+                <p class="journal-featured-date">{{ featured.date }}</p>
+            </div>
+            <a class="btn dottie-pink-button" {{ edition_link(featured, 'Читать выпуск') }}>Читать выпуск <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="journal-inline-reader" data-journal-inline
+             data-edition-url="{{ url_for('dottie_journal.edition', slug=featured.slug) }}">
+            <div class="journal-inline-nav" role="group" aria-label="Перелистывание выпуска">
+                <button type="button" class="outline" data-inline-previous aria-label="Листать назад" disabled>‹</button>
+                <span data-inline-status role="status">Обложка</span>
+                <button type="button" class="outline" data-inline-next aria-label="Листать вперёд" disabled>›</button>
+            </div>
+            <div class="journal-book" data-journal-book data-closed>
+                <div class="journal-inline-pages" data-inline-pages>
+                    <figure class="journal-book-leaf">
+                        <img src="{{ url_for('static', filename=featured.cover_asset) }}" alt="Обложка {{ featured.title }}" loading="lazy">
+                    </figure>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    {% if trends %}
+    <details class="card dottie-detail journal-trend-notes">
+        <summary>Заметки этого месяца</summary>
+        <div class="dottie-detail-body">
+            {% for trend in trends %}
+            <h3>{{ trend.title }}</h3>
+            <p class="dottie-prose">{{ trend.body }}</p>
+            {% endfor %}
+        </div>
+    </details>
     {% endif %}
 </section>
+
+<section class="dottie-section" aria-labelledby="journal-brands">
+    <h2 id="journal-brands">Рекомендации от наших специалистов</h2>
+    {% if brands %}
+    <div class="dottie-grid">
+        {% for brand in brands %}
+        <article class="card dottie-card">
+            <h3>{{ brand.name }}</h3>
+            <p class="dottie-prose">{{ brand.body }}</p>
+            {% for article in articles if article.brand_id == brand.id %}
+            <section class="dottie-journal-article journal-advice">
+                <div>
+                    {% if article.kind != 'Совет' %}<span class="badge">{{ article.kind }}</span>{% endif %}
+                    <h4>{{ article.title }}</h4>
+                    <p class="dottie-prose">{{ article.body }}</p>
+                    <p class="journal-advice-author">
+                        {% if article.master_id %}
+                        <a href="{{ url_for('public.profile', mid=article.master_id) }}">{{ article.author }}</a>
+                        <span>{{ article.specialty }}</span>
+                        {% else %}
+                        {{ article.author }}
+                        {% endif %}
+                    </p>
+                </div>
+                {% if article.master_id %}
+                <div class="journal-advice-photo" aria-hidden="true">
+                    {% if article.photo %}<img src="{{ article.photo }}" alt="" loading="lazy">
+                    {% else %}<span>{{ article.author[:1] }}</span>{% endif %}
+                </div>
+                {% endif %}
+            </section>
+            {% endfor %}
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}<p class="dottie-empty">Рекомендации пока не опубликованы.</p>{% endif %}
+</section>
+</div>
 {% endblock %}

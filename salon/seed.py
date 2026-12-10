@@ -33,6 +33,48 @@ TARIFFS = (
     ("sofia", "Стрижка", 2300),
     ("sofia", "Укладка", 1900),
 )
+CARE_TIPS = (
+    ("anna", "Уход за кутикулой",
+     "Наносите масло на чистую кожу вокруг ногтей после мытья рук."),
+    ("olga", "Как подготовить ногти к покрытию",
+     "В день записи оставьте крем для рук и масло для кутикулы на потом. Перед покрытием достаточно чистых и сухих ногтей."),
+    ("maria", "Как сохранить объём укладки",
+     "Дайте волосам остыть после фена и только потом расчешите их. На следующий день можно слегка приподнять пряди у корней пальцами."),
+    ("elena", "Как подготовить кожу к макияжу",
+     "Перед макияжем нанесите тонкий слой привычного увлажняющего крема. Дайте ему впитаться, чтобы тон лёг ровнее."),
+)
+
+
+def claim_seed_version(cursor, version):
+    cursor.execute(
+        """
+        INSERT INTO seed_versions (version) VALUES (%s)
+        ON CONFLICT (version) DO NOTHING RETURNING version
+        """,
+        (version,),
+    )
+    return cursor.fetchone() is not None
+
+
+def add_care_tips(cursor):
+    if not claim_seed_version(cursor, "dottie-care-tips-v1"):
+        return
+
+    cursor.executemany(
+        """
+        INSERT INTO articles (brand_id, author_id, kind, title, body)
+        SELECT b.id, u.id, 'Совет', %s, %s
+        FROM brands b
+        JOIN users u ON u.email = %s
+        JOIN masters m ON m.id = u.id
+        WHERE b.name = 'Dottie'
+          AND NOT EXISTS (
+              SELECT 1 FROM articles a
+              WHERE a.brand_id = b.id AND a.author_id = u.id AND a.title = %s
+          )
+        """,
+        [(title, body, f"{login}@dottie.invalid", title) for login, title, body in CARE_TIPS],
+    )
 
 
 def add_user(cursor, login, name, role, password):
@@ -56,14 +98,8 @@ def seed():
 
     with transaction() as connection, connection.cursor() as cursor:
         # метка и данные сохраняются одной транзакцией, в том числе при параллельном запуске seed
-        cursor.execute(
-            """
-            INSERT INTO seed_versions (version) VALUES (%s)
-            ON CONFLICT (version) DO NOTHING RETURNING version
-            """,
-            (VERSION,),
-        )
-        if cursor.fetchone() is None:
+        if not claim_seed_version(cursor, VERSION):
+            add_care_tips(cursor)
             click.echo("Демоданные уже загружены.")
             return
 
@@ -138,17 +174,10 @@ def seed():
             ),
         )
         cursor.execute(
-            "INSERT INTO brands (name, body) VALUES (%s, %s) RETURNING id",
+            "INSERT INTO brands (name, body) VALUES (%s, %s)",
             ("Dottie", "Салон красоты с услугами по уходу за волосами и ногтями."),
         )
-        brand_id = cursor.fetchone()[0]
-        cursor.execute(
-            "INSERT INTO articles (brand_id, author_id, kind, title, body) VALUES (%s, %s, %s, %s, %s)",
-            (
-                brand_id, anna, "Совет", "Уход за кутикулой",
-                "Наносите масло на чистую кожу вокруг ногтей после мытья рук.",
-            ),
-        )
+        add_care_tips(cursor)
 
     click.echo(f"Демоданные загружены {today:%d.%m.%Y} по Москве. Акция до {promo_end:%d.%m.%Y} включительно.")
     click.echo("Учебные аккаунты: ivan@dottie.invalid, alina@dottie.invalid, anna@dottie.invalid, admin@dottie.invalid.")

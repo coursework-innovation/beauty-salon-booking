@@ -35,6 +35,7 @@ services:
     volumes:
       - ./salon:/app/salon
       - ./tests:/app/tests
+      - ./instance:/app/instance
 
 volumes:
   beauty_data:

@@ -105,9 +105,29 @@
     <h1>{{ 'Управление салоном' if admin else 'Настройки мастера' }}</h1>
     <nav class="dottie-actions" aria-label="Разделы управления">
         <a href="/cabinet">Календарь</a>
+        {% if admin %}<a class="btn" href="/book">Записать ↗</a>{% endif %}
         <a href="/manage/stats">Статистика</a>
     </nav>
 </header>
+
+{% if admin %}
+<section class="dottie-actions" id="site-music" aria-label="Музыка сайта">
+    <button class="outline" type="button" data-radio-open>Сменить музыку</button>
+    <dialog class="site-music-dialog" data-radio-settings aria-labelledby="site-music-title">
+        <form method="dialog" class="site-music-close">
+            <button class="outline" type="submit" aria-label="Закрыть настройки музыки">×</button>
+        </form>
+        <h2 id="site-music-title">Музыка сайта</h2>
+        <form class="form dottie-form" method="post" action="{{ url_for('dottie_radio.update') }}" enctype="multipart/form-data">
+            {{ token() }}
+            <label>Общий трек (MP3 или WAV, до 12 МБ)
+                <input type="file" name="track" accept=".mp3,.wav,audio/mpeg,audio/wav" required>
+            </label>
+            {{ save('Заменить трек') }}
+        </form>
+    </dialog>
+</section>
+{% endif %}
 
 {% if admin and staff %}
 <form class="dottie-filter" method="get" action="/manage" aria-label="Выбор мастера">
@@ -219,8 +239,7 @@
                 {% else %}<p class="muted">Для акции нужна услуга в каталоге.</p>{% endif %}
             </div>
         </details>
-        {% set publication = request.args.get('publication') %}
-        <details class="card dottie-detail" id="manage-articles"{% if publication in ('article', 'tip') %} open{% endif %}>
+        <details class="card dottie-detail">
             <summary>Советы, факты и истории</summary>
             <div class="dottie-detail-body">
                 {% if brands %}
@@ -233,9 +252,8 @@
                         </select>
                     </label>
                     <label>Тип материала
-                        <select name="kind" required>
-                            {% if publication == 'article' %}<option value="">Выбери тип</option>{% endif %}
-                            <option{% if publication == 'tip' %} selected{% endif %}>Совет</option><option>Факт</option><option>История</option>
+                        <select name="kind">
+                            <option>Совет</option><option>Факт</option><option>История</option>
                         </select>
                     </label>
                     {{ field('Заголовок', 'title', maxlength=200) }}
