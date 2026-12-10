@@ -13,6 +13,7 @@ from salon import create_app
 from salon.auth import COOKIE
 from salon.db import transaction
 from salon.forms import now
+from salon.visits import FIRST_VISIT_DISCOUNT
 
 
 DEMO_PASSWORD = "only-used-by-f21-tests"
@@ -85,6 +86,18 @@ class SalonFlow(unittest.TestCase):
 
         with ThreadPoolExecutor(max_workers=len(submissions)) as pool:
             return list(pool.map(reserve, submissions))
+
+    def test_first_visit_offer_is_visible_after_promotions_end(self):
+        guest = self.app.test_client()
+        with patch("salon.public.now", return_value=self.current + timedelta(days=31)):
+            page = guest.get("/promotions")
+
+        self.assertEqual(page.status_code, 200)
+        html = page.get_data(as_text=True)
+        self.assertIn('id="first-visit"', html)
+        self.assertIn(f'−{FIRST_VISIT_DISCOUNT}%', html)
+        self.assertIn("Временных акций на отдельные услуги пока нет", html)
+        self.assertNotIn('id="promo-', html)
 
     def test_calendar_competition(self):
         date = self.current.date() + timedelta(days=1)
