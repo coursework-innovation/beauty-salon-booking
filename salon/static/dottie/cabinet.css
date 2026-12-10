@@ -1,0 +1,114 @@
+.client-visits {
+    container-type: inline-size;
+    scroll-margin-block-start: 18px;
+}
+
+.client-visits .dottie-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.visit-card {
+    display: grid;
+    grid-template: "art art" "portrait copy" / minmax(0, .44fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(10px, 2.4cqi, 28px);
+    padding: clamp(13px, 2.6cqi, 30px);
+    border-radius: 8px;
+    background: #fff8f1;
+    color: var(--dottie-ink);
+    box-shadow: 0 3px 0 #eed6d5, 0 4px 0 var(--line);
+}
+
+.visit-card-copy {
+    grid-area: copy;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.visit-card .dottie-section-heading {
+    justify-content: flex-start;
+    gap: .25rem .8rem;
+    margin-block-end: .55rem;
+}
+
+.visit-card .dottie-section-heading h3 {
+    padding-inline: .07em;
+    font: 400 clamp(2.05rem, 5.8cqi, 3.3rem)/1.1 'Great Vibes', var(--font-script);
+}
+
+.visit-card .visit-card-copy > p {
+    margin: 0 0 .45rem;
+}
+
+.visit-card-price {
+    white-space: nowrap;
+}
+
+.visit-card .dottie-actions:has(form),
+.visit-card .dottie-inline-detail {
+    margin-block-start: .75rem;
+}
+
+.visit-card-art,
+.visit-card-portrait {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    min-width: 0;
+    border: 1px solid var(--line);
+}
+
+.visit-card-art {
+    grid-area: art;
+    height: clamp(148px, 28cqi, 216px);
+    padding: clamp(9px, 1.4cqi, 14px);
+    border-block-end-color: #dbaebc;
+    background: #f8e8e8;
+}
+
+.visit-card-portrait {
+    grid-area: portrait;
+    align-self: start;
+    aspect-ratio: 4 / 5;
+    padding: 5px;
+    background: var(--card);
+}
+
+.visit-card-art img,
+.visit-card-portrait img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.visit-card-art img {
+    object-fit: contain;
+}
+
+.visit-card-portrait img {
+    object-fit: cover;
+    object-position: center 38%;
+}
+
+.visit-card-portrait span {
+    font: 400 3.5rem/1 'Great Vibes', var(--font-script);
+}
+
+@container (min-width: 625px) {
+    .visit-card {
+        grid-template: "portrait copy art" / minmax(95px, .65fr) minmax(0, 1.35fr) minmax(0, 1fr);
+        border-radius: 8px 12px 12px 8px;
+    }
+
+    .visit-card-portrait {
+        align-self: center;
+        max-height: 198px;
+    }
+
+    .visit-card-art {
+        border-inline-start-color: #d0a7b3;
+        border-radius: 0 8px 8px 0;
+        box-shadow: inset 16px 0 20px -18px #723e5aac;
+    }
+}
