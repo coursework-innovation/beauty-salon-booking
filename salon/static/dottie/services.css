@@ -1,0 +1,122 @@
+.service-catalog .dottie-detail > summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 10px clamp(12px, 2vw, 24px);
+    cursor: pointer;
+    list-style: none;
+}
+
+.service-catalog .dottie-detail > summary::-webkit-details-marker {
+    display: none;
+}
+
+.service-catalog summary:focus-visible {
+    outline: 2px solid var(--dottie-ink);
+    outline-offset: -3px;
+}
+
+.service-catalog .service-with-art > summary {
+    grid-template-columns: minmax(0, 1fr) clamp(108px, 27vw, 270px);
+    padding-block: clamp(8px, 1.4vw, 16px);
+}
+
+.service-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    min-width: 0;
+    color: var(--dottie-ink);
+    overflow-wrap: anywhere;
+}
+
+.service-heading strong {
+    padding-inline: .07em .12em;
+    font: 400 clamp(2rem, 4.25vw, 3.4rem)/1.12 'Great Vibes', var(--font-script);
+}
+
+.service-meta {
+    color: #704f5c;
+    font-size: .9rem;
+}
+
+.service-choose {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: .4em;
+    margin-top: 9px;
+    color: var(--dottie-ink);
+    font-size: .85rem;
+    text-underline-offset: .2em;
+    text-decoration: underline;
+}
+
+.service-choose::after {
+    content: '▸';
+}
+
+.service-catalog details[open] .service-choose::after {
+    content: '▾';
+}
+
+.service-illustration {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    min-width: 0;
+    height: clamp(106px, 17vw, 184px);
+    padding: clamp(9px, 1.35vw, 14px);
+}
+
+.service-illustration img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+}
+
+.service-sparkles {
+    display: none;
+}
+
+@media (min-width: 650px) {
+    .service-catalog .service-with-art > summary {
+        grid-template-columns: minmax(0, 1fr) minmax(0, .85fr) clamp(108px, 27vw, 270px);
+    }
+
+    .service-sparkles {
+        display: block;
+        position: relative;
+        width: min(100%, 128px);
+        aspect-ratio: 5 / 3;
+        justify-self: center;
+    }
+
+    .service-sparkles .dottie-sparkle {
+        --x: 48%;
+        --y: 50%;
+        width: 35%;
+        background: transparent;
+        animation: none;
+    }
+
+    .service-sparkles .dottie-sparkle::after {
+        background: #e79ab7;
+    }
+
+    .service-sparkles .dottie-sparkle:nth-child(2) {
+        --x: 72%;
+        --y: 24%;
+        width: 18%;
+    }
+
+    .service-sparkles .dottie-sparkle:nth-child(3) {
+        --x: 23%;
+        --y: 70%;
+        width: 13%;
+        opacity: .75;
+    }
+}

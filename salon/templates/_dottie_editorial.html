@@ -1,38 +1,22 @@
 {% set service_tiles = [
     ('Hair', 'cut / color / styling', 'service-hair.webp', 311, 430, ['Волосы', 'Стрижки']),
     ('Makeup', 'day makeup / evening look / bridal makeup', 'service-makeup.webp', 292, 335, ['Макияж', 'Визаж']),
-    ('Nail', 'manicure / nail extensions / pedicure', 'service-nails.webp', 291, 367, ['Ногти', 'Маникюр', 'Педикюр']),
+    ('Nail', 'manicure / gel polish / pedicure', 'service-nails.webp', 291, 367, ['Ногти', 'Маникюр', 'Педикюр']),
     ('Face care', 'facial care / cleansing / glow treatment', 'service-face.webp', 313, 430, ['Уход за лицом', 'Косметология'])
 ] %}
 
-{% set magazines = ['mag-1.jpg', 'mag-2.webp', 'mag-3.jpg', 'mag-4.jpg', 'mag-5.jpg',
-                    'mag-6.jpg', 'mag-7.jpg', 'mag-8.jpg', 'mag-9.jpg', 'mag-10.webp'] %}
-
 {% macro service_art(service) -%}
-    {%- set images = {
-        'стрижка': 'haircut.jpg', 'укладка': 'styling.jpg', 'макияж': 'makeup.jpg',
-        'наращивание': 'nail-extensions.jpg', 'гель-лак': 'nail-extensions.jpg',
-        'маникюр': 'manicure.jpg'
-    } -%}
-    {%- set image = images.get(service.name|lower) -%}
     {%- set label = (service.category | default('') ~ ' ' ~ service.name)|lower -%}
-    {%- if image -%}
-        {{ url_for('static', filename='dottie/services/' ~ image) }}
-    {%- elif 'ногт' in label or 'маникюр' in label or 'педикюр' in label or 'nail' in label -%}
+    {%- if 'ногт' in label or 'маникюр' in label or 'педикюр' in label or 'гель-лак' in label or 'nail' in label -%}
         {{ url_for('static', filename='dottie/v25/service-nails.webp') }}
     {%- elif 'волос' in label or 'стрижк' in label or 'укладк' in label or 'hair' in label -%}
         {{ url_for('static', filename='dottie/v25/service-hair.webp') }}
     {%- elif 'макияж' in label or 'визаж' in label or 'makeup' in label -%}
         {{ url_for('static', filename='dottie/v25/service-makeup.webp') }}
-    {%- else -%}
+    {%- elif 'лиц' in label or 'косметолог' in label or 'face' in label -%}
         {{ url_for('static', filename='dottie/v25/service-face.webp') }}
     {%- endif -%}
 {%- endmacro %}
-
-{% macro service_thumbnail(name, category) %}
-<img class="dottie-service-thumbnail" src="{{ service_art({'name': name, 'category': category}) }}"
-     alt="" width="66" height="66" loading="lazy">
-{% endmacro %}
 
 {% macro master_edition(number, name, specialty, filled=false) %}
 <article class="dottie-master-edition{% if filled %} dottie-master-edition-filled{% endif %}">

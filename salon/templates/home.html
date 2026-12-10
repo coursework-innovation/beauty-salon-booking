@@ -1,7 +1,15 @@
 {% extends "_dottie_page.html" %}
-{% from "parts.html" import booking_link, budget_field, service_select with context %}
-{% from "_dottie_masters.html" import dialog, portrait with context %}
-{% from "_dottie_editorial.html" import flower_row, magazines, master_edition, service_tiles %}
+{% from "dottie-controls.html" import budget_field, booking_label %}
+{% from "parts.html" import service_select %}
+{% from "_dottie_masters.html" import dialog, portrait %}
+{% from "_dottie_editorial.html" import flower_row, master_edition, service_tiles %}
+{% from "_journal_banner.html" import journal_banner %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='dottie/journal.css') }}">
+    <script defer src="{{ url_for('static', filename='dottie/journal.js') }}"></script>
+{% endblock %}
 
 {% block title %}Dottie — салон красоты{% endblock %}
 
@@ -96,40 +104,46 @@
 </section>
 
 <section class="dottie-section dottie-home-inner" aria-labelledby="home-promos">
-    <h2 class="dottie-art-heading dottie-art-promos" id="home-promos">
-        <img src="{{ url_for('static', filename='dottie/v25/special-offers.webp') }}" alt="Специальные предложения" width="737" height="158" loading="lazy">
+    <h2 class="dottie-truck-heading" id="home-promos" lang="en">
+        <span class="dottie-truck-heading-type">DOTTIE</span>
+        <img class="dottie-truck-heading-script" src="{{ url_for('static', filename='dottie/on-wheels.svg') }}"
+             width="610" height="136" alt="on wheels">
     </h2>
+    {% set trucks = [(504, 181, '/promotions', 'Акции салона'), (620, 214, '/services', 'Услуги Dottie'),
+                     (482, 213, '/masters', 'Мастера Dottie'), (570, 181, '/book', booking_label())] %}
     <div class="dottie-trucks" data-dottie-trucks>
-        <div class="dottie-truck-lane">
-            <a class="dottie-truck" href="{{ url_for('public.promotions', _anchor='first-visit') }}">
-                <img src="{{ url_for('static', filename='dottie/v25/offer-truck-1.webp') }}"
-                     alt="" width="504" height="181" loading="lazy">
+        {% for width, height, fallback_url, fallback_title in trucks %}
+        {% set promo = promos[loop.index0] if loop.index0 < promos|length else none %}
+        {% if promo or fallback_url != '/book' or not g.user or g.user.role != 'master' %}
+        <div class="dottie-truck-lane{% if loop.index is even %} dottie-truck-lane-left{% endif %}">
+            <a class="dottie-truck dottie-truck-{{ loop.index }}"
+               href="{{ '/promotions#promo-' ~ promo.id if promo else fallback_url }}">
+                <img src="{{ url_for('static', filename='dottie/v25/offer-truck-' ~ loop.index ~ '.webp') }}"
+                     alt="" width="{{ width }}" height="{{ height }}" loading="lazy">
                 <span class="dottie-truck-copy">
-                    <strong>−{{ first_visit_discount }}%</strong>
-                    <span>на первый<br>визит</span>
+                    {% if promo %}
+                        {% set standard_title = promo.service ~ ' со скидкой ' ~ promo.discount ~ '%' %}
+                        <span>{{ promo.service if promo.title == standard_title else promo.title }}</span>
+                        <strong>−{{ promo.discount }}%</strong>
+                    {% else %}
+                        <span>{{ fallback_title }}</span>
+                    {% endif %}
                 </span>
             </a>
         </div>
+        {% endif %}
+        {% endfor %}
     </div>
     <div class="dottie-center-action"><a class="btn dottie-pink-button" href="/promotions">Все акции ↗</a></div>
 </section>
 
-<section class="dottie-journal-banner" aria-labelledby="home-journal-title">
-    {% for edition in magazines %}
-    <a class="dottie-magazine dottie-magazine-{{ loop.index }}" href="/journal" tabindex="-1" aria-hidden="true">
-        <img src="{{ url_for('static', filename='dottie/v25/' ~ edition) }}" alt="" loading="lazy">
-    </a>
-    {% endfor %}
-    <div class="dottie-journal-banner-center">
-        <h2 class="dottie-journal-title" id="home-journal-title" lang="en">BEAUTY <span>journal</span></h2>
-        <a class="btn dottie-pink-button" href="/journal">Открыть журнал ↗</a>
-    </div>
-</section>
+{{ journal_banner(issues) }}
+{% include "_journal_reader.html" %}
 
 {% if not g.user or g.user.role != 'master' %}
-<section class="dottie-book-ribbon dottie-home-inner" aria-label="Запись в салон">
+<section class="dottie-book-ribbon" id="home-flowers" aria-label="Запись в салон">
     {{ flower_row() }}
-    {{ booking_link('/book', 'btn dottie-pink-button') }}
+    <a class="btn dottie-pink-button" href="/book">{{ booking_label() }} ↗</a>
     {{ flower_row(mirror=true) }}
 </section>
 {% endif %}

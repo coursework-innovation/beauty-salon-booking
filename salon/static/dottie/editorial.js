@@ -35,31 +35,34 @@
 
 (() => {
     const lanes = document.querySelectorAll('[data-dottie-trucks] .dottie-truck-lane');
-    if (!lanes.length || !('IntersectionObserver' in window)) {
+    if (!lanes.length) {
         return;
     }
 
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const observer = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-            entry.target.classList.toggle('is-away', entry.intersectionRatio < 0.3);
-        }
-    }, {threshold: [0, 0.3]});
+    let frame = 0;
 
     function syncMotion() {
-        observer.disconnect();
+        frame = 0;
         for (const lane of lanes) {
-            const bounds = lane.getBoundingClientRect();
-            lane.classList.toggle('is-away', !motion.matches &&
-                (bounds.bottom <= 0 || bounds.top >= innerHeight));
-            if (!motion.matches) {
-                observer.observe(lane);
-            }
+            const {top, bottom, height} = lane.getBoundingClientRect();
+            const visible = Math.min(bottom, innerHeight) - Math.max(top, 0);
+            const outside = !motion.matches && visible < height * 0.3;
+            lane.classList.toggle('is-away', outside);
+            lane.classList.toggle('is-passed', outside && top < 0);
+        }
+    }
+
+    function scheduleMotion() {
+        if (!frame) {
+            frame = requestAnimationFrame(syncMotion);
         }
     }
 
     syncMotion();
-    motion.addEventListener('change', syncMotion);
+    window.addEventListener('scroll', scheduleMotion, {passive: true});
+    window.addEventListener('resize', scheduleMotion);
+    motion.addEventListener('change', scheduleMotion);
 })();
 
 (() => {
@@ -106,52 +109,4 @@
         filter.addEventListener('change', render);
     }
     render();
-})();
-
-for (const field of document.querySelectorAll('[data-dottie-budget]')) {
-    const input = field.querySelector('input');
-    let enteringWithPointer = false;
-
-    input.addEventListener('pointerdown', () => {
-        enteringWithPointer = document.activeElement !== input;
-    });
-    input.addEventListener('focus', () => input.select());
-    input.addEventListener('click', () => {
-        if (enteringWithPointer) {
-            input.select();
-            enteringWithPointer = false;
-        }
-    });
-    for (const button of field.querySelectorAll('[data-budget-step]')) {
-        button.addEventListener('click', () => {
-            const current = Number(input.value.replace(',', '.'));
-            const next = (Number.isFinite(current) ? current : 0) + Number(button.dataset.budgetStep);
-            input.value = String(Math.min(99999999.99, Math.max(0, Number(next.toFixed(2)))));
-        });
-    }
-    input.form.addEventListener('submit', () => {
-        input.value = input.value.trim().replace(',', '.');
-    });
-}
-
-(() => {
-    const journal = document.querySelector('[data-dottie-journal]');
-    const dialog = journal?.querySelector('dialog');
-    if (!dialog) {
-        return;
-    }
-    const image = dialog.querySelector('[data-issue-image]');
-    const heading = dialog.querySelector('h2');
-    let opener;
-    for (const button of journal.querySelectorAll('[data-issue]')) {
-        button.addEventListener('click', () => {
-            const name = `Beauty Journal · Выпуск ${button.dataset.issue}`;
-            heading.textContent = name;
-            image.src = button.querySelector('img').src;
-            image.alt = `Обложка выпуска ${button.dataset.issue}`;
-            opener = button;
-            dialog.showModal();
-        });
-    }
-    dialog.addEventListener('close', () => opener?.focus());
 })();

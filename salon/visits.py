@@ -253,10 +253,11 @@ def cabinet():
     with transaction() as connection, connection.cursor(cursor_factory=RealDictCursor) as cursor:
         cursor.execute(
             """
-            SELECT v.*, m.name AS master, c.name AS client, s.name AS service,
-                   s.category, r.rating
+            SELECT v.*, u.name AS master, m.photo AS master_photo, c.name AS client,
+                   s.name AS service, s.category, r.rating
             FROM visits AS v
-            JOIN users AS m ON m.id = v.master_id
+            JOIN masters AS m ON m.id = v.master_id
+            JOIN users AS u ON u.id = m.id
             JOIN users AS c ON c.id = v.client_id
             JOIN services AS s ON s.id = v.service_id
             LEFT JOIN reviews AS r ON r.visit_id = v.id
