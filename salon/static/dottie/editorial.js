@@ -1,6 +1,4 @@
-'use strict';
-
-(() => {
+function setupGallery() {
     const gallery = document.querySelector('[data-dottie-master-pages]');
     const pager = gallery?.querySelector('[data-master-pager]');
     if (!pager) {
@@ -31,9 +29,9 @@
     next.addEventListener('click', () => showPage(current + 1));
     showPage(0);
     pager.hidden = false;
-})();
+}
 
-(() => {
+function setupTrucks(signal) {
     const lanes = document.querySelectorAll('[data-dottie-trucks] .dottie-truck-lane');
     if (!lanes.length) {
         return;
@@ -60,12 +58,13 @@
     }
 
     syncMotion();
-    window.addEventListener('scroll', scheduleMotion, {passive: true});
-    window.addEventListener('resize', scheduleMotion);
-    motion.addEventListener('change', scheduleMotion);
-})();
+    window.addEventListener('scroll', scheduleMotion, {passive: true, signal});
+    window.addEventListener('resize', scheduleMotion, {signal});
+    motion.addEventListener('change', scheduleMotion, {signal});
+    signal.addEventListener('abort', () => cancelAnimationFrame(frame), {once: true});
+}
 
-(() => {
+function setupBooking() {
     const booking = document.querySelector('[data-booking-illustrations]');
     if (!booking) {
         return;
@@ -85,7 +84,7 @@
         }, {once: true});
     }
 
-    const filters = ['service', 'master', 'day'].map((name) => form.elements.namedItem(name));
+    const filters = Array.from(form.querySelectorAll('select, input[type="date"]'));
     const initial = filters.map((input) => input.value);
     const choices = ['service', 'master'].map((name) => {
         const figure = booking.querySelector(`[data-booking-figure="${name}"]`);
@@ -119,4 +118,10 @@
         filter.addEventListener('change', render);
     }
     render();
-})();
+}
+
+export default function setupEditorial(signal) {
+    setupGallery();
+    setupTrucks(signal);
+    setupBooking();
+}

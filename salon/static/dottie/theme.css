@@ -16,6 +16,10 @@
     unicode-range: U+0000-00FF, U+2000-206F;
 }
 
+.dottie-click-effect--kiss {
+    background: url('kiss.svg') center / contain no-repeat;
+}
+
 .dottie-stamp {
     position: relative;
     isolation: isolate;

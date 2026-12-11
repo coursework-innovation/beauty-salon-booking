@@ -1,17 +1,20 @@
 {% from "dottie-controls.html" import booking_label %}
+{% from "parts.html" import flash_notices %}
+{% from "_site_music.html" import music_label %}
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-dottie-page>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Dottie — салон красоты{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <script defer src="{{ url_for('static', filename='rail.js') }}"></script>
   <script defer src="{{ url_for('static', filename='dottie/ui.js') }}"></script>
   {% block head %}{% endblock %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='dottie/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dottie/theme.css') }}" data-page-style-end>
   <link rel="stylesheet" href="{{ url_for('static', filename='dottie/site-controls.css') }}">
-  <script defer src="{{ url_for('static', filename='dottie/site-controls.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dottie/site-music.css') }}">
+  <script defer src="{{ url_for('static', filename='dottie/site-music.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='dottie/site-navigation.js') }}"></script>
 </head>
 <body>
   <header class="header">
@@ -41,14 +44,15 @@
       <a href="/services">Услуги</a>
       <a href="/promotions">Акции</a>
       <a href="/journal">Журнал</a>
+      {% if g.user and g.user.role == 'client' %}
+        <a href="{{ url_for('visits.cabinet') }}">Мои записи</a>
+      {% endif %}
       {% if not g.user or g.user.role != 'master' %}<a href="/book">{{ booking_label() }} ↗</a>{% endif %}
     </nav>
     {% endblock %}
   </header>
   <main class="container">
-    {% for msg in get_flashed_messages() %}
-      <p class="notice" role="status">{{ msg }}</p>
-    {% endfor %}
+    {% block notices %}{{ flash_notices() }}{% endblock %}
     {% block content %}{% endblock %}
   </main>
   <footer class="footer">
@@ -58,7 +62,11 @@
       <a href="/journal">Beauty journal ↗</a>
     {% endblock %}
   </footer>
-  <audio hidden data-site-audio src="{{ radio_audio_src }}" loop
-         preload="{{ 'auto' if request.endpoint == 'public.home' else 'metadata' }}"></audio>
+  <button class="site-music-button site-music-floating"
+          type="button" data-site-music-toggle aria-label="Музыка сайта"
+          aria-pressed="false" title="Включить музыку" hidden>
+    {{ music_label() }}
+  </button>
+  <audio hidden data-site-audio src="{{ radio_audio_src }}" loop preload="metadata"></audio>
 </body>
 </html>

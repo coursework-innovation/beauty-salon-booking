@@ -1,12 +1,12 @@
 {% extends "_dottie_page.html" %}
-{% from "parts.html" import token with context %}
+{% from "parts.html" import admin_navigation, token with context %}
 {% from "_service_art.html" import service_art as catalog_art %}
 {% from "_dottie_editorial.html" import service_art as category_art %}
 {% set role = g.user.role %}
 
 {% macro visit_card(visit) %}
 {% set statuses = {'booked': 'Запланирована', 'completed': 'Завершена', 'cancelled': 'Отменена'} %}
-<article class="card dottie-card dottie-visit{% if role == 'client' %} visit-card{% endif %}">
+<article id="visit-{{ visit.id }}" class="card dottie-card dottie-visit{% if role == 'client' %} visit-card{% endif %}">
     <div class="visit-card-copy">
         <div class="dottie-section-heading">
             <h3>{{ visit.service }}</h3>
@@ -22,7 +22,8 @@
 
         <div class="dottie-actions">
             {% if visit.status == 'booked' and (role == 'admin' or (role == 'client' and visit.client_id == g.user.id and (visit.starts - current).total_seconds() >= 7200)) %}
-            <form method="post" action="/visits/{{ visit.id }}/cancel">
+            <form method="post" action="{{ url_for('visits.cancel', visit_id=visit.id,
+                day=date if filtered else none, period=period if filtered else none) }}">
                 {{ token() }}
                 <button type="submit" class="outline">Отменить запись</button>
             </form>
@@ -75,7 +76,7 @@
 {% block head %}
     {{ super() }}
     {% if role == 'client' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='dottie/cabinet.css') }}">
+    <link rel="stylesheet" data-page-style href="{{ url_for('static', filename='dottie/cabinet.css') }}">
     {% endif %}
 {% endblock %}
 
@@ -84,16 +85,33 @@
 {% block content %}
 <header class="dottie-heading">
     <h1>{{ 'Мои записи' if role == 'client' else 'Календарь записей' }}</h1>
+    {% if role == 'admin' %}
+    {{ admin_navigation('visits.cabinet') }}
+    {% else %}
     <nav class="dottie-actions" aria-label="Действия в кабинете">
         {% if role == 'client' %}
         <a class="btn" href="/book">Новая запись ↗</a>
         {% else %}
         <a href="/manage">Управление</a>
         <a href="/manage/stats">Статистика</a>
-        {% if role == 'admin' %}<a class="btn" href="/book">Записать ↗</a>{% endif %}
         {% endif %}
     </nav>
+    {% endif %}
 </header>
+
+<form class="dottie-filter" method="get" action="/cabinet" aria-label="Период календаря">
+    <label>Дата начала <input type="date" name="day" value="{{ date }}" required></label>
+    <label>Период
+        <select name="period">
+            <option value="1"{% if period == 1 %} selected{% endif %}>День</option>
+            <option value="7"{% if period == 7 %} selected{% endif %}>Неделя</option>
+        </select>
+    </label>
+    <button type="submit" class="btn">Показать записи</button>
+    {% if role == 'client' and filtered %}
+    <a class="outline" href="{{ url_for('visits.cabinet') }}">Все визиты</a>
+    {% endif %}
+</form>
 
 {% if role == 'client' %}
 <div class="client-visits" id="visit-cards">
@@ -111,16 +129,6 @@
     {% endfor %}
 </div>
 {% else %}
-    <form class="dottie-filter" method="get" action="/cabinet" aria-label="Период календаря">
-        <label>Дата начала <input type="date" name="day" value="{{ date }}" required></label>
-        <label>Период
-            <select name="period">
-                <option value="1"{% if period == 1 %} selected{% endif %}>День</option>
-                <option value="7"{% if period == 7 %} selected{% endif %}>Неделя</option>
-            </select>
-        </label>
-        <button type="submit" class="btn">Показать записи</button>
-    </form>
     {% for visit in visits %}
         {% if loop.first or loop.previtem.starts.date() != visit.starts.date() %}
         <h2>{{ visit.starts.strftime('%d.%m.%Y') }}</h2>

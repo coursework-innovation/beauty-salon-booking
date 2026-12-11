@@ -1,11 +1,13 @@
-'use strict';
+export default function setupJournalPage(signal) {
+    const library = document.querySelector('[data-journal-library]');
+    if (!library) {
+        return;
+    }
 
-const library = document.querySelector('[data-journal-library]');
-if (library) {
-    setupJournal(library);
+    setupJournal(library, signal);
     const inlineReader = library.querySelector('[data-journal-inline]');
     if (inlineReader) {
-        setupFeaturedReader(library, inlineReader);
+        setupFeaturedReader(library, inlineReader, signal);
     }
 }
 
@@ -24,7 +26,7 @@ function recordJournalView(edition, csrf) {
     }
 }
 
-function setupFeaturedReader(library, reader) {
+function setupFeaturedReader(library, reader, signal) {
     const book = reader.querySelector('[data-journal-book]');
     const pages = reader.querySelector('[data-inline-pages]');
     const coverImage = pages.querySelector('img').src;
@@ -114,7 +116,7 @@ function setupFeaturedReader(library, reader) {
         next.disabled = true;
         status.textContent = 'Загружаем страницы…';
         try {
-            edition = await loadJournalEdition(reader.dataset.editionUrl);
+            edition = await loadJournalEdition(reader.dataset.editionUrl, signal);
             firstPage = edition.pages.length > 1 ? 1 : 0;
             renderPages(true);
         } catch {
@@ -144,9 +146,10 @@ function setupFeaturedReader(library, reader) {
         }
     }, {rootMargin: '220px 0px'});
     observer.observe(reader);
+    signal.addEventListener('abort', () => observer.disconnect(), {once: true});
 }
 
-function setupJournal(library) {
+function setupJournal(library, pageSignal) {
     const reader = document.querySelector('[data-journal-reader]');
     const pages = reader.querySelector('[data-journal-pages]');
     const thumbnails = reader.querySelector('[data-journal-thumbs]');
@@ -370,12 +373,17 @@ function setupJournal(library) {
         openingLink?.focus({preventScroll: true});
     });
 
+    pageSignal.addEventListener('abort', () => {
+        clearIssue();
+        cancelAnimationFrame(scrollFrame);
+    }, {once: true});
+
     if (wheel) {
-        setUpDragging(wheel, openReader, moved => { ignoreDragClick = moved; });
+        setUpDragging(wheel, openReader, moved => { ignoreDragClick = moved; }, pageSignal);
     }
 }
 
-function setUpDragging(wheel, openReader, setMoved) {
+function setUpDragging(wheel, openReader, setMoved, signal) {
     const drop = wheel.querySelector('[data-journal-drop]');
     let drag;
 
@@ -434,6 +442,7 @@ function setUpDragging(wheel, openReader, setMoved) {
         }
     }
 
-    document.addEventListener('pointerup', finishDrag);
-    document.addEventListener('pointercancel', finishDrag);
+    document.addEventListener('pointerup', finishDrag, {signal});
+    document.addEventListener('pointercancel', finishDrag, {signal});
+    signal.addEventListener('abort', () => drag?.preview?.remove(), {once: true});
 }

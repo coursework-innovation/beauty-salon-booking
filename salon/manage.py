@@ -20,7 +20,6 @@ def lock_master(cursor):
     mid = number(request.form.get("master", g.user["id"]))
     if g.user["role"] == "master" and mid != g.user["id"]:
         abort(403)
-    # Booking and schedule changes use the same lock, held until commit.
     cursor.execute("SELECT id FROM masters WHERE id=%s FOR UPDATE", (mid,))
     if cursor.fetchone() is None:
         abort(404, "Мастер не найден.")
@@ -38,7 +37,6 @@ def picture(value):
         path = unquote(parsed.path)
         if "\\" not in value and "\\" not in path:
             if parsed.scheme in ("https", "http") and parsed.hostname:
-                # Reading port also rejects malformed URL authorities.
                 parsed.port
                 return value
             if not parsed.scheme and not parsed.netloc and path.startswith("/static/"):
@@ -54,6 +52,7 @@ def picture(value):
 def panel():
     admin = g.user["role"] == "admin"
     selected = request.args.get("master", "").strip()
+    master_form_open = admin and request.args.get("add_master") == "1"
     with transaction() as connection, connection.cursor(cursor_factory=RealDictCursor) as cursor:
         staff = []
         users = []
@@ -61,7 +60,12 @@ def panel():
         mid = g.user["id"]
         if admin:
             staff = fetch_all(
-                cursor, "SELECT u.id, u.name FROM users AS u JOIN masters AS m USING (id) ORDER BY u.name, u.id"
+                cursor,
+                """
+                SELECT u.id, u.name, u.active
+                FROM users AS u JOIN masters AS m USING (id)
+                ORDER BY u.active DESC, u.name, u.id
+                """,
             )
             mid = number(selected) if selected else (staff[0]["id"] if staff else None)
             users = fetch_all(cursor, "SELECT id, name, email, role, active FROM users ORDER BY id")
@@ -104,7 +108,8 @@ def panel():
     return render_template(
         "manage.html", admin=admin, staff=staff, mid=mid, profile=profile, users=users,
         services=services, tariffs=tariffs, shifts=shifts, promos=promos, works=works,
-        brands=brands, trends=trends,
+        brands=brands, trends=trends, master_form_open=master_form_open,
+        master_settings_open=admin and bool(selected) and not master_form_open,
     )
 
 
@@ -117,7 +122,36 @@ def user_update():
     active = request.form.get("active")
     if active not in ("yes", "no"):
         abort(400, "Выберите состояние аккаунта.")
-    with transaction() as connection, connection.cursor() as cursor:
+    with transaction() as connection, connection.cursor(cursor_factory=RealDictCursor) as cursor:
+        if active == "no":
+            cursor.execute(
+                """
+                SELECT u.name FROM masters AS m
+                JOIN users AS u USING (id)
+                WHERE m.id=%s
+                FOR UPDATE OF m
+                """,
+                (uid,),
+            )
+            master = cursor.fetchone()
+            if master:
+                visits = fetch_all(
+                    cursor,
+                    """
+                    SELECT v.id, v.starts, v.ends, c.name AS client, s.name AS service
+                    FROM visits AS v
+                    JOIN users AS c ON c.id=v.client_id
+                    JOIN services AS s ON s.id=v.service_id
+                    WHERE v.master_id=%s AND v.status='booked' AND v.ends > %s
+                    ORDER BY v.starts, v.id
+                    """,
+                    (uid, now()),
+                )
+                if visits:
+                    return render_template(
+                        "master_disable_conflict.html", master=master, visits=visits
+                    ), 409
+
         cursor.execute("UPDATE users SET active=%s WHERE id=%s", (active == "yes", uid))
         if not cursor.rowcount:
             abort(404)

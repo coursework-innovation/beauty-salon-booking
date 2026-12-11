@@ -1,6 +1,4 @@
-'use strict';
-
-(() => {
+export default function setupMasterDialog(signal) {
     const dialog = document.querySelector('[data-master-dialog]');
     if (!dialog || typeof dialog.showModal !== 'function') {
         return;
@@ -27,7 +25,7 @@
         body.querySelector('h2').id = 'dottie-master-dialog-title';
         opener = link;
         dialog.showModal();
-    });
+    }, {signal});
 
     function onBackdrop(event) {
         if (event.target !== dialog) {
@@ -53,4 +51,4 @@
         startedOutside = false;
         opener?.focus();
     });
-})();
+}

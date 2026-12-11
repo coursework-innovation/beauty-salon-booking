@@ -2,6 +2,37 @@
   <input type="hidden" name="csrf" value="{{ csrf() }}">
 {% endmacro %}
 
+{% macro field(label, name, value='', type='text', required=true, min=none, max=none, step=none, maxlength=none) %}
+<label>{{ label }}
+    <input type="{{ type }}" name="{{ name }}" value="{{ value }}"
+           {% if required %}required{% endif %}
+           {% if min is not none %}min="{{ min }}"{% endif %}
+           {% if max is not none %}max="{{ max }}"{% endif %}
+           {% if step is not none %}step="{{ step }}"{% endif %}
+           {% if maxlength is not none %}maxlength="{{ maxlength }}"{% endif %}
+           {% if type == 'password' %}minlength="8" autocomplete="new-password"{% endif %}>
+</label>
+{% endmacro %}
+
+{% macro flash_notices() %}
+    {% for msg in get_flashed_messages() %}
+    <p class="notice" role="status">{{ msg }}</p>
+    {% endfor %}
+{% endmacro %}
+
+{% macro admin_navigation(active) %}
+<nav class="dottie-admin-nav" aria-label="Разделы управления">
+    {% for endpoint, label in [
+        ('visits.cabinet', 'Календарь'),
+        ('manage.panel', 'Управление салоном'),
+        ('manage.stats', 'Статистика'),
+        ('visits.book', 'Записать')
+    ] %}
+    <a href="{{ url_for(endpoint) }}"{% if endpoint == active %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+</nav>
+{% endmacro %}
+
 {% macro service_select(items, selected='', all_label='Все услуги') %}
   <select name="service">
     <option value="">{{ all_label }}</option>
@@ -13,38 +44,9 @@
   </select>
 {% endmacro %}
 
-{% macro stylist(m) %}
-  <a class="stylist" href="/masters/{{ m.id }}">
-    {% if m.photo %}
-      <img src="{{ m.photo }}" alt="" loading="lazy">
-    {% else %}
-      <span class="initial" aria-hidden="true">{{ m.name[0] }}</span>
-    {% endif %}
-    <div>
-      <h3>{{ m.name }}</h3>
-      <span class="specialty">{{ m.specialty }}</span>
-      {% if m.min_price is defined and m.min_price is not none %}
-        <p>от {{ m.min_price|rub }} ₽</p>
-      {% endif %}
-    </div>
-  </a>
-{% endmacro %}
-
 {% macro cost(o) %}
   {% if o.discount %}<del>{{ o.original|rub }} ₽</del> {% endif %}<b>{{ o.price|rub }} ₽</b>
 {% endmacro %}
 
 {% macro weekdays(i) %}{{ ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'][i] }}{% endmacro %}
 {% macro dayshort(i) %}{{ ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i] }}{% endmacro %}
-
-{% macro master_rail(masters) %}
-  <div class="master-rail">
-    <div class="rail-track" tabindex="0" aria-label="Лента мастеров">
-      {% for master in masters %}
-        {{ stylist(master) }}
-      {% endfor %}
-    </div>
-    <button type="button" class="rail-arrow previous" aria-label="Предыдущие мастера" hidden>‹</button>
-    <button type="button" class="rail-arrow next" aria-label="Следующие мастера" hidden>›</button>
-  </div>
-{% endmacro %}
