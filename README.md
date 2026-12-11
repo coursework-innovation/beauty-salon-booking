@@ -4,7 +4,7 @@
 
 ## Первый запуск в PowerShell
 
-Открой Docker Desktop и запусти команды из отдельной папки. Пример скачивает рабочую ветку `dev`.
+Запусти Docker Desktop. Из отдельной папки скачай рабочую ветку `dev`.
 
 ```powershell
 git clone --branch dev https://github.com/coursework-innovation/beauty-salon-booking.git
@@ -21,20 +21,40 @@ if (-not (Test-Path -LiteralPath .env)) {
 }
 
 docker compose up -d --build --wait
-Invoke-RestMethod http://127.0.0.1:5000/health
+$bookingUrl = "http://$(docker compose port web 5000)"
+Invoke-RestMethod "$bookingUrl/health"
 docker compose exec -T web flask --app salon seed
+"$bookingUrl/login"
 ```
 
-Открой [страницу входа](http://127.0.0.1:5000/login). Первый `seed` печатает общий пароль учебных аккаунтов. Для входа используй `ivan@dottie.invalid` (клиент), `anna@dottie.invalid` (мастер) или `admin@dottie.invalid` (администратор). Повторный `seed` сохраняет старый пароль и визиты.
+После запуска `/health` возвращает `status: ok`. Открой адрес входа, напечатанный последней командой. Первый `seed` печатает общий пароль учебных аккаунтов. Для входа используй `ivan@dottie.invalid` (клиент), `anna@dottie.invalid` (мастер) или `admin@dottie.invalid` (администратор). Повторный `seed` сохраняет старый пароль и визиты.
 
-Для отдельной репетиции задай в отдельном терминале другой проект Compose и свободный порт **до первого `up`**.
+## Репетиция с пустым томом
+
+В отдельной копии проекта открой новый терминал PowerShell. До первого запуска задай отдельное имя проекта Compose и свободный порт.
 
 ```powershell
 $env:COMPOSE_PROJECT_NAME = 'beauty-rehearsal'
-$env:BOOKING_PORT = '5096'
+$env:BOOKING_PORT = '5116'
+docker volume ls --filter "label=com.docker.compose.project=$env:COMPOSE_PROJECT_NAME" --format '{{.Name}}'
 ```
 
-В таком режиме используй `http://127.0.0.1:5096/` и тот же порт для `/health`. `docker compose stop` останавливает сервисы, а `docker compose up -d --wait` запускает их на том же томе. Проверь сохранность записи по шагам T16.
+Для запуска с нуля список томов должен быть пустым. Если команда вывела том, выбери другое имя проекта. В этом же терминале выполни команды из раздела «Первый запуск в PowerShell», начиная с создания `.env`.
+
+1. Открой выведенный адрес входа и войди как `ivan@dottie.invalid` с паролем из вывода `seed`.
+2. Нажми «Записаться», выбери услугу, мастера и свободное время на будущую дату. Подтверди запись. В разделе «Мои записи» запомни номер визита, дату, интервал и цену.
+3. В том же терминале останови оба сервиса и запусти их снова.
+
+   ```powershell
+   docker compose stop
+   docker compose up -d --wait
+   Invoke-RestMethod "$bookingUrl/health"
+   ```
+
+4. Открой «Мои записи» и сверь номер, дату, интервал и цену. Для передачи результата укажи коммит (`git rev-parse --short HEAD`) и номер визита.
+5. По окончании останови репетиционный стенд командой `docker compose stop` и закрой отдельный терминал. Compose сохранит том репетиции.
+
+Ожидаемый результат описан в сценарии T16 в [листе приёмки](docs/acceptance.md).
 
 ## Обновление существующей базы
 
