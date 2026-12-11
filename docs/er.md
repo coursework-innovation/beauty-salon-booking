@@ -2,7 +2,9 @@
 
 ![ER-диаграмма Dottie](er.png)
 
-- Источник структуры и ограничений — [db/schema.sql](../db/schema.sql).
+- Источник структуры и ограничений — [db/schema.sql](../db/schema.sql). На диаграмме 15 таблиц и 14 связей.
+- Составные первичные ключи заданы для `tariffs`, `shifts` и `journal_issue_views`.
+- Пустой `promotions.master_id` означает акцию для всех мастеров по услуге. При пустом `tariffs.price` берётся базовая цена услуги.
 - `no_overlap` запрещает пересечения визитов одного мастера, а `no_client_overlap` — одного клиента. Оба используют интервалы вида `[начало, конец)` и исключают отменённые записи.
 - `journal_issue_views` хранит число просмотров по паре «месяц, код выпуска». Коды выпусков задаются в [salon/dottie_journal.py](../salon/dottie_journal.py).
 
@@ -35,13 +37,13 @@ erDiagram
         text name UK
         text category
         integer duration
-        numeric price
+        numeric price "precision 10, scale 2"
         boolean active
     }
     tariffs {
         integer master_id PK, FK
         integer service_id PK, FK
-        numeric price
+        numeric price "precision 10, scale 2, nullable"
     }
     shifts {
         integer master_id PK, FK
@@ -56,7 +58,7 @@ erDiagram
         integer service_id FK
         timestamp starts
         timestamp ends
-        numeric price
+        numeric price "precision 10, scale 2"
         text status
     }
     reviews {
@@ -74,7 +76,7 @@ erDiagram
         serial id PK
         text title
         integer service_id FK
-        integer master_id FK
+        integer master_id FK "nullable"
         integer discount
         date begins
         date ends
