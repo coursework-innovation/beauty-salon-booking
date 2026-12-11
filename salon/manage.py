@@ -20,7 +20,6 @@ def lock_master(cursor):
     mid = number(request.form.get("master", g.user["id"]))
     if g.user["role"] == "master" and mid != g.user["id"]:
         abort(403)
-    # Booking and schedule changes use the same lock, held until commit.
     cursor.execute("SELECT id FROM masters WHERE id=%s FOR UPDATE", (mid,))
     if cursor.fetchone() is None:
         abort(404, "Мастер не найден.")
@@ -38,7 +37,6 @@ def picture(value):
         path = unquote(parsed.path)
         if "\\" not in value and "\\" not in path:
             if parsed.scheme in ("https", "http") and parsed.hostname:
-                # Reading port also rejects malformed URL authorities.
                 parsed.port
                 return value
             if not parsed.scheme and not parsed.netloc and path.startswith("/static/"):
