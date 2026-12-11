@@ -1,0 +1,57 @@
+{% from "dottie-controls.html" import booking_label %}
+
+{% macro portrait(master, service='', editorial=false) %}
+{% set booking = {'master': master.id, 'service': service} if service else {'master': master.id} %}
+<article class="dottie-portrait-card{% if editorial %} dottie-editorial-portrait{% endif %}">
+    <a class="dottie-portrait-link" href="/masters/{{ master.id }}" data-master-preview="master-preview-{{ master.id }}"{% if editorial %} aria-label="{{ master.name }} — о мастере"{% endif %}>
+        {% if master.photo %}
+        <img src="{{ master.photo }}" alt="" width="332" height="371" loading="lazy">
+        {% else %}
+        <span class="dottie-portrait-initial" aria-hidden="true">{{ master.name[:1] }}</span>
+        {% endif %}
+        <span class="dottie-portrait-label">{{ 'О мастере' if editorial else master.name }} <span aria-hidden="true">↗</span></span>
+    </a>
+    {% if not editorial %}
+    <div class="dottie-portrait-caption">
+        <span>{{ master.specialty }}</span>
+        {% if master.min_price is not none %}<strong>от {{ master.min_price|rub }} ₽</strong>{% endif %}
+    </div>
+    {% endif %}
+</article>
+
+<template id="master-preview-{{ master.id }}">
+    <div class="dottie-master-dialog-layout">
+        {% if master.photo %}
+        <img src="{{ master.photo }}" alt="" width="332" height="371">
+        {% else %}
+        <span class="dottie-portrait-initial" aria-hidden="true">{{ master.name[:1] }}</span>
+        {% endif %}
+        <div>
+            <h2>{{ master.name }}</h2>
+            <p class="specialty">{{ master.specialty }}</p>
+            <dl class="dottie-master-facts">
+                <div><dt>Стаж</dt><dd>{{ master.experience }} г.</dd></div>
+                <div><dt>Рейтинг</dt><dd>{% if master.rating is not none %}{{ master.rating }}/5{% else %}Пока без оценок{% endif %}</dd></div>
+                {% if master.min_price is not none %}
+                <div><dt>Цена</dt><dd>от {{ master.min_price|rub }} ₽</dd></div>
+                {% endif %}
+            </dl>
+            <div class="dottie-actions">
+                {% if not g.user or g.user.role != 'master' %}<a class="btn dottie-pink-button" href="/book?{{ booking|urlencode }}">{{ booking_label() }} ↗</a>{% endif %}
+                <a href="/masters/{{ master.id }}">Весь профиль</a>
+            </div>
+        </div>
+    </div>
+</template>
+{% endmacro %}
+
+{% macro dialog() %}
+<dialog class="dottie-master-dialog" data-master-dialog aria-labelledby="dottie-master-dialog-title">
+    <div class="dottie-master-dialog-panel">
+        <form method="dialog" class="dottie-master-dialog-close">
+            <button type="submit" class="outline" aria-label="Закрыть карточку мастера" autofocus>Закрыть ×</button>
+        </form>
+        <div data-master-dialog-body></div>
+    </div>
+</dialog>
+{% endmacro %}

@@ -1,0 +1,23 @@
+{% extends "_dottie_page.html" %}
+
+{% block title %}Отключение мастера — Dottie{% endblock %}
+
+{% block content %}
+<header class="dottie-heading">
+    <h1>У мастера {{ master.name }} есть запланированные записи</h1>
+    <p>Открой календарь и разбери эти записи перед отключением аккаунта.</p>
+</header>
+<section class="dottie-section" aria-label="Записи мастера">
+    <ul class="dottie-detail-list">
+        {% for visit in visits %}
+        <li>
+            <a href="{{ url_for('visits.cabinet', day=visit.starts.date().isoformat(), _anchor='visit-' ~ visit.id) }}">
+                {{ visit.starts.strftime('%d.%m.%Y в %H:%M') }}–{{ visit.ends.strftime('%H:%M') }}
+            </a>
+            · {{ visit.service }} · {{ visit.client }}
+        </li>
+        {% endfor %}
+    </ul>
+    <a class="outline" href="{{ url_for('manage.panel') }}">Вернуться в управление</a>
+</section>
+{% endblock %}

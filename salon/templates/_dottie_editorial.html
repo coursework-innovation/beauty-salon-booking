@@ -1,0 +1,36 @@
+{% set service_tiles = [
+    ('Hair', 'cut / color / styling', 'service-hair.webp', 311, 430, ['Волосы', 'Стрижки']),
+    ('Makeup', 'day makeup / evening look / bridal makeup', 'service-makeup.webp', 292, 335, ['Макияж', 'Визаж']),
+    ('Nail', 'manicure / gel polish / pedicure', 'service-nails.webp', 291, 367, ['Ногти', 'Маникюр', 'Педикюр']),
+    ('Face care', 'facial care / cleansing / glow treatment', 'service-face.webp', 313, 430, ['Уход за лицом', 'Косметология'])
+] %}
+
+{% macro service_art(service) -%}
+    {%- set label = (service.category | default('') ~ ' ' ~ service.name)|lower -%}
+    {%- if 'ногт' in label or 'маникюр' in label or 'педикюр' in label or 'гель-лак' in label or 'nail' in label -%}
+        {{ url_for('static', filename='dottie/v25/service-nails.webp') }}
+    {%- elif 'волос' in label or 'стрижк' in label or 'укладк' in label or 'hair' in label -%}
+        {{ url_for('static', filename='dottie/v25/service-hair.webp') }}
+    {%- elif 'макияж' in label or 'визаж' in label or 'makeup' in label -%}
+        {{ url_for('static', filename='dottie/v25/service-makeup.webp') }}
+    {%- elif 'лиц' in label or 'косметолог' in label or 'face' in label -%}
+        {{ url_for('static', filename='dottie/v25/service-face.webp') }}
+    {%- endif -%}
+{%- endmacro %}
+
+{% macro master_edition(number, name, specialty, filled=false) %}
+<article class="dottie-master-edition{% if filled %} dottie-master-edition-filled{% endif %}">
+    <span class="dottie-edition-number">0{{ number }} / DOTTIE</span>
+    <h3 lang="en">{{ name }}<img src="{{ url_for('static', filename='dottie/v25/artists-lettering.webp') }}" alt="artists" width="254" height="74" loading="lazy"></h3>
+    <p>{{ specialty }}</p>
+</article>
+{% endmacro %}
+
+{% macro flower_row(mirror=false) %}
+<div class="dottie-flower-row{% if mirror %} dottie-flower-row-mirror{% endif %}" aria-hidden="true">
+    <img src="{{ url_for('static', filename='dottie/v25/booking-flowers.webp') }}" alt="" width="848" height="364" loading="lazy">
+    {% for x, y, delay in [(9, 57, 0.2), (21, 63, 1.7), (32, 34, 2.5), (47, 78, 0.9), (55, 53, 3.1), (72, 72, 1.2), (83, 27, 2), (92, 61, 3.5)] %}
+    <span class="dottie-sparkle" style="--x:{{ x }}%;--y:{{ y }}%;--delay:-{{ delay }}s"></span>
+    {% endfor %}
+</div>
+{% endmacro %}

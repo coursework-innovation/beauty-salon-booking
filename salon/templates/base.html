@@ -1,0 +1,72 @@
+{% from "dottie-controls.html" import booking_label %}
+{% from "parts.html" import flash_notices %}
+{% from "_site_music.html" import music_label %}
+<!DOCTYPE html>
+<html lang="ru" data-dottie-page>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dottie — салон красоты{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='dottie/ui.js') }}"></script>
+  {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='dottie/theme.css') }}" data-page-style-end>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dottie/site-controls.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dottie/site-music.css') }}">
+  <script defer src="{{ url_for('static', filename='dottie/site-music.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='dottie/site-navigation.js') }}"></script>
+</head>
+<body>
+  <header class="header">
+    {% block header %}
+    <div class="brand-banner">
+      <picture>
+        <source media="(max-width: 650px)" srcset="{{ url_for('static', filename='dottie/assets/header-mobile.png') }}">
+        <img src="{{ url_for('static', filename='dottie/assets/header.png') }}" alt="Салон красоты Dottie" width="1672" height="189">
+      </picture>
+      <a class="brand-home" href="/" aria-label="Dottie — главная"></a>
+      <div class="header-right" aria-label="Аккаунт">
+        {% if g.user %}
+          <a href="/cabinet">{{ g.user.name }}</a>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf" value="{{ csrf() if csrf is callable else csrf }}">
+            <button type="submit" class="link">Выйти</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}">Вход</a>
+          <a href="{{ url_for('auth.register') }}">Регистрация</a>
+        {% endif %}
+        <span class="brand-since">since 2008</span>
+      </div>
+    </div>
+    <nav class="site-nav" aria-label="Основное меню">
+      <a href="/masters">Мастера</a>
+      <a href="/services">Услуги</a>
+      <a href="/promotions">Акции</a>
+      <a href="/journal">Журнал</a>
+      {% if g.user and g.user.role == 'client' %}
+        <a href="{{ url_for('visits.cabinet') }}">Мои записи</a>
+      {% endif %}
+      {% if not g.user or g.user.role != 'master' %}<a href="/book">{{ booking_label() }} ↗</a>{% endif %}
+    </nav>
+    {% endblock %}
+  </header>
+  <main class="container">
+    {% block notices %}{{ flash_notices() }}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    {% block footer %}
+      <a href="/">Dottie</a>
+      <span>a website made with love and beauty</span>
+      <a href="/journal">Beauty journal ↗</a>
+    {% endblock %}
+  </footer>
+  <button class="site-music-button site-music-floating"
+          type="button" data-site-music-toggle aria-label="Музыка сайта"
+          aria-pressed="false" title="Включить музыку" hidden>
+    {{ music_label() }}
+  </button>
+  <audio hidden data-site-audio src="{{ radio_audio_src }}" loop preload="metadata"></audio>
+</body>
+</html>

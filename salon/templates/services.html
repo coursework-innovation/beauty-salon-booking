@@ -1,0 +1,72 @@
+{% extends "_dottie_page.html" %}
+{% from "dottie-controls.html" import booking_label %}
+{% from "parts.html" import cost %}
+{% from "_service_art.html" import service_art %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" data-page-style href="{{ url_for('static', filename='dottie/services.css') }}">
+{% endblock %}
+
+{% block title %}Услуги — Dottie{% endblock %}
+
+{% block content %}
+<header class="dottie-heading dottie-editorial-heading">
+    <h1 class="dottie-art-heading dottie-art-services">
+        <img src="{{ url_for('static', filename='dottie/v25/our-services.webp') }}" alt="Услуги" width="1215" height="124">
+    </h1>
+    <p>Базовые цены салона и актуальные предложения мастеров.</p>
+</header>
+
+{% for category in services|groupby('category') %}
+<section class="dottie-section" id="service-group-{{ category.list[0].id }}">
+    <h2>{{ category.grouper }}</h2>
+    <div class="dottie-detail-list service-catalog">
+        {% for service in category.list %}
+        {% set image = service_art.get(service.name) %}
+        <details class="card dottie-detail{% if image %} service-with-art{% endif %}">
+            <summary>
+                <span class="service-heading">
+                    <strong>{{ service.name }}</strong>
+                    <span class="service-meta">{{ service.duration }} мин · {{ service.price|rub }} ₽</span>
+                    <span class="service-choose">Выбрать мастера</span>
+                </span>
+                {% if image %}
+                <span class="service-sparkles" aria-hidden="true">
+                    <span class="dottie-sparkle"></span>
+                    <span class="dottie-sparkle"></span>
+                    <span class="dottie-sparkle"></span>
+                </span>
+                <span class="service-illustration dottie-stamp">
+                    <img src="{{ url_for('static', filename='dottie/services/' ~ image[0]) }}" alt="{{ image[1] }}">
+                </span>
+                {% endif %}
+            </summary>
+            <div class="dottie-detail-body">
+                {% for offer in prices if offer.service_id == service.id %}
+                <div class="row">
+                    <a class="dottie-service-master" href="/masters/{{ offer.master_id }}">
+                        {% if offer.photo %}
+                        <img src="{{ offer.photo }}" alt="" width="44" height="44" loading="lazy">
+                        {% else %}
+                        <span class="dottie-service-master-initial" aria-hidden="true">{{ offer.master[:1] }}</span>
+                        {% endif %}
+                        {{ offer.master }}
+                    </a>
+                    <div class="dottie-actions">
+                        <span>{{ cost(offer) }}</span>
+                        {% if not g.user or g.user.role != 'master' %}<a href="/book?{{ {'master': offer.master_id, 'service': service.id}|urlencode }}">{{ booking_label() }} ↗</a>{% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <p class="muted">Для этой услуги пока нет предложений мастеров.</p>
+                {% endfor %}
+            </div>
+        </details>
+        {% endfor %}
+    </div>
+</section>
+{% else %}
+<p class="dottie-empty">Каталог услуг пока пуст.</p>
+{% endfor %}
+{% endblock %}

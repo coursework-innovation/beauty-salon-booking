@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" data-page-style href="{{ url_for('static', filename='dottie/pages.css') }}">
+{% endblock %}

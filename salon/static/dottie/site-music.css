@@ -1,0 +1,65 @@
+.site-music-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .24em;
+    min-block-size: 48px;
+    padding: 5px .58em 5px .26em;
+    border: 1px solid #dd9eb5;
+    border-radius: 100px;
+    background: #fff7f6;
+    box-shadow: 0 3px 12px #70264726;
+    color: var(--dottie-ink);
+    font: 400 1.95rem/1 'Great Vibes', var(--font-script);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.site-music-floating {
+    position: fixed;
+    z-index: 12;
+    inset-inline-start: max(12px, env(safe-area-inset-left));
+    inset-block-end: max(12px, env(safe-area-inset-bottom));
+}
+
+body:has(.site-music-floating:not([hidden])) .footer {
+    padding-block-end: calc(max(12px, env(safe-area-inset-bottom)) + 60px);
+}
+
+.site-music-kiss {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 34px;
+}
+
+.site-music-kiss img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+}
+
+.site-music-label {
+    padding: .04em .06em .06em 0;
+}
+
+.site-music-button[aria-pressed="false"] .site-music-kiss img {
+    opacity: .6;
+}
+
+.site-music-button[aria-pressed="false"] .site-music-kiss::after {
+    position: absolute;
+    inline-size: 32px;
+    block-size: 2px;
+    border-radius: 1px;
+    background: var(--dottie-ink);
+    box-shadow: 0 0 0 1px #fff7f6;
+    transform: rotate(-45deg);
+    content: "";
+}
+
+.site-music-button:hover {
+    border-color: var(--dottie-ink);
+}

@@ -1,0 +1,48 @@
+{% extends "_dottie_page.html" %}
+{% from "dottie-controls.html" import budget_field %}
+{% from "parts.html" import service_select %}
+{% from "_dottie_masters.html" import dialog, portrait %}
+{% from "_master_management.html" import add_master with context %}
+
+{% block title %}Мастера — Dottie{% endblock %}
+
+{% block content %}
+<header class="dottie-heading dottie-editorial-heading">
+    <h1 class="dottie-art-heading dottie-art-masters">
+        <img src="{{ url_for('static', filename='dottie/v25/our-masters.webp') }}" alt="Мастера" width="681" height="127">
+    </h1>
+    <p>Выбери услугу, сравни цены и посмотри работы мастеров.</p>
+    {% if g.user and g.user.role == 'admin' %}
+    <div class="dottie-center-action">
+        {{ add_master() }}
+    </div>
+    {% endif %}
+</header>
+
+<form class="dottie-filter" method="get" action="/masters" aria-label="Фильтры каталога">
+    <label>Имя или специализация <input name="q" type="search" value="{{ q }}"></label>
+    <label>Услуга {{ service_select(services, service) }}</label>
+    {{ budget_field(budget) }}
+    <label>Сортировка
+        <select name="sort">
+            <option value="rating"{% if sort == 'rating' %} selected{% endif %}>По рейтингу</option>
+            <option value="price"{% if sort == 'price' %} selected{% endif %}>По цене</option>
+        </select>
+    </label>
+    <button class="btn dottie-pink-button" type="submit">Применить</button>
+    {% if service or budget or q or sort == 'price' %}<a href="/masters">Сбросить</a>{% endif %}
+</form>
+
+{% if masters %}
+<div class="dottie-catalog-portraits">
+    {% for master in masters %}
+        {{ portrait(master, service) }}
+    {% endfor %}
+</div>
+{{ dialog() }}
+{% elif service or budget or q %}
+<p class="dottie-empty">Мастера не найдены. Попробуй изменить фильтры.</p>
+{% else %}
+<p class="dottie-empty">Каталог мастеров пока пуст.</p>
+{% endif %}
+{% endblock %}

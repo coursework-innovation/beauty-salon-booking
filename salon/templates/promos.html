@@ -1,0 +1,76 @@
+{% extends "_dottie_page.html" %}
+{% from "dottie-controls.html" import booking_label %}
+{% from "_service_art.html" import service_art %}
+
+{% macro offer_visual(discount, image, alt='') %}
+    <div class="offer-visual">
+        <figure class="offer-picture dottie-stamp">
+            <img src="{{ url_for('static', filename=image) }}" alt="{{ alt }}">
+        </figure>
+        <span class="offer-discount">−{{ discount }}%</span>
+    </div>
+{% endmacro %}
+
+{% macro offer_card(promo) %}
+{% set art = service_art.get(promo.service) %}
+{% set standard_title = promo.service ~ ' со скидкой ' ~ promo.discount ~ '%' %}
+{% set title = promo.service if promo.title == standard_title else promo.title %}
+<article class="offer-card" id="promo-{{ promo.id }}">
+    <div class="offer-copy">
+        <h2 class="offer-title">{{ title }}</h2>
+        {% if title != promo.service or promo.master %}
+        <p class="offer-service">{{ promo.service if title != promo.service else '' }}{% if promo.master and title != promo.service %} · {% endif %}{{ promo.master or '' }}</p>
+        {% endif %}
+        <p class="offer-price">
+            <del>{{ promo.original|rub }} ₽</del>
+            <strong>{% if promo.varies %}от {% endif %}{{ promo.price|rub }} ₽</strong>
+        </p>
+        <p class="offer-period">
+            <time datetime="{{ promo.begins.isoformat() }}">{{ promo.begins.strftime('%d.%m.%Y') }}</time> —
+            <time datetime="{{ promo.ends.isoformat() }}">{{ promo.ends.strftime('%d.%m.%Y') }}</time>
+        </p>
+        {% set booking = {'service': promo.service_id, 'master': promo.master_id} if promo.master_id else {'service': promo.service_id} %}
+        {% if not g.user or g.user.role != 'master' %}<a class="btn dottie-pink-button" href="/book?{{ booking|urlencode }}">{{ booking_label('Выбрать время') }} ↗</a>{% endif %}
+    </div>
+    {% if art %}
+        {{ offer_visual(promo.discount, 'dottie/services/' ~ art[0], art[1]) }}
+    {% else %}
+        {{ offer_visual(promo.discount, 'dottie/v25/our-services.webp') }}
+    {% endif %}
+</article>
+{% endmacro %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" data-page-style href="{{ url_for('static', filename='dottie/promotions.css') }}">
+{% endblock %}
+
+{% block title %}Акции — Dottie{% endblock %}
+
+{% block content %}
+<header class="dottie-heading dottie-editorial-heading">
+    <h1 class="dottie-art-heading dottie-art-promos">
+        <img src="{{ url_for('static', filename='dottie/v25/special-offers.webp') }}" alt="Акции" width="737" height="158">
+    </h1>
+    <p>Действующие скидки на услуги Dottie.</p>
+</header>
+
+<div class="offer-list">
+    {% for promo in promos %}
+        {{ offer_card(promo) }}
+    {% endfor %}
+    <article class="offer-card" id="first-visit">
+        <div class="offer-copy">
+            <h2 class="offer-title">На первый визит</h2>
+            <p>Скидка применяется автоматически, если у клиента ещё нет записей. При нескольких скидках действует самая большая.</p>
+            {% if not g.user or g.user.role != 'master' %}
+                <a class="btn dottie-pink-button" href="{{ url_for('visits.book') }}">{{ booking_label() }} ↗</a>
+            {% endif %}
+        </div>
+        {{ offer_visual(first_visit_discount, 'dottie/v25/booking-flowers.webp') }}
+    </article>
+    {% if not promos %}
+        <p class="dottie-empty">Временных акций на отдельные услуги пока нет. <a href="/services">Посмотреть цены услуг</a></p>
+    {% endif %}
+</div>
+{% endblock %}

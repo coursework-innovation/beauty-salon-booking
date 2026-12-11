@@ -1,0 +1,13 @@
+{% macro booking_label(default='Записаться') %}{{ 'Записать' if g.user and g.user.role == 'admin' else default }}{% endmacro %}
+
+{% macro budget_field(budget) %}
+<div class="dottie-budget" data-budget-control>
+    <label for="masters-budget">Бюджет до, ₽</label>
+    <div class="dottie-budget-input">
+        <input id="masters-budget" name="budget" type="text" inputmode="decimal"
+               pattern="[0-9]{1,8}([.,][0-9]{1,2})?" value="{{ budget }}" placeholder="Любой">
+        <button type="button" data-budget-step="-100" aria-label="Уменьшить бюджет на 100 ₽" hidden>−</button>
+        <button type="button" data-budget-step="100" aria-label="Увеличить бюджет на 100 ₽" hidden>+</button>
+    </div>
+</div>
+{% endmacro %}

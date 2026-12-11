@@ -1,0 +1,24 @@
+<dialog class="journal-reader" aria-labelledby="journal-reader-title" data-journal-reader>
+    <div class="journal-reader-panel">
+        <header class="journal-reader-toolbar">
+            <div class="journal-reader-issue">
+                <h2 id="journal-reader-title" data-journal-title></h2>
+                <span data-journal-date></span>
+            </div>
+            <button type="button" class="outline journal-reader-close" aria-label="Закрыть журнал (Esc)" title="Закрыть журнал"
+                    data-journal-close autofocus>Esc <span aria-hidden="true">×</span></button>
+        </header>
+        <div class="journal-reader-body">
+            <div class="journal-reader-pages" data-journal-pages tabindex="0" aria-label="Страницы выпуска">
+                <p class="journal-reader-message" data-journal-message role="status"></p>
+            </div>
+            <aside class="journal-reader-thumbs" data-journal-thumbs aria-label="Миниатюры страниц"></aside>
+        </div>
+        <div class="journal-reader-nav" role="group" aria-label="Листание журнала">
+            <button type="button" class="outline" aria-label="Предыдущая страница" data-journal-prev>‹</button>
+            <span role="status" data-journal-status></span>
+            <button type="button" class="outline" aria-label="Следующая страница" data-journal-next>›</button>
+            <button type="button" class="outline journal-reader-fit" data-journal-fit aria-pressed="false" hidden>По ширине</button>
+        </div>
+    </div>
+</dialog>

@@ -1,0 +1,80 @@
+{% extends "_dottie_page.html" %}
+{% from "dottie-controls.html" import booking_label %}
+{% from "parts.html" import cost, dayshort %}
+
+{% block title %}{{ m.name }} — Dottie{% endblock %}
+
+{% block content %}
+<a class="back-link" href="/masters">← Все мастера</a>
+<header class="dottie-profile">
+    {% if m.photo %}
+        <img src="{{ m.photo }}" alt="" width="332" height="371">
+    {% else %}
+        <span class="dottie-profile-initial" aria-hidden="true">{{ m.name[:1] }}</span>
+    {% endif %}
+    <div>
+        <p class="specialty">{{ m.specialty }}</p>
+        <h1>{{ m.name }}</h1>
+        <p class="muted">Стаж: {{ m.experience }} г. · {% if rating is not none %}Оценка {{ rating }}/5{% else %}Пока без оценок{% endif %}</p>
+        {% if m.bio %}<p class="dottie-prose">{{ m.bio }}</p>{% endif %}
+        {% if offers and (not g.user or g.user.role != 'master') %}<a class="btn" href="/book?master={{ m.id }}">{{ booking_label() }} ↗</a>{% endif %}
+    </div>
+</header>
+
+<section class="dottie-section" aria-labelledby="profile-prices">
+    <h2 id="profile-prices">Услуги и цены</h2>
+    {% if offers %}
+    <div class="card dottie-card">
+        {% for offer in offers %}
+        <div class="row">
+            <div><strong>{{ offer.name }}</strong> · {{ offer.duration }} мин</div>
+            <div class="dottie-actions">
+                <span>{{ cost(offer) }}</span>
+                {% if not g.user or g.user.role != 'master' %}<a href="/book?{{ {'master': m.id, 'service': offer.service_id}|urlencode }}">{{ booking_label('Выбрать время') }} ↗</a>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}<p class="dottie-empty">У мастера пока нет услуг для записи.</p>{% endif %}
+</section>
+
+<section class="dottie-section" aria-labelledby="profile-schedule">
+    <h2 id="profile-schedule">Расписание</h2>
+    {% if shifts %}
+    <ul class="dottie-schedule">
+        {% for shift in shifts %}
+        <li><b>{{ dayshort(shift.weekday) }}</b> {{ shift.opens.strftime('%H:%M') }}–{{ shift.closes.strftime('%H:%M') }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}<p class="dottie-empty">Расписание пока не опубликовано.</p>{% endif %}
+</section>
+
+<section class="dottie-section" aria-labelledby="profile-works">
+    <h2 id="profile-works">Портфолио</h2>
+    {% if works %}
+    <div class="gallery dottie-gallery">
+        {% for work in works %}
+        <figure>
+            <img src="{{ work.image }}" alt="" loading="lazy" width="260" height="260">
+            <figcaption>{{ work.title }}</figcaption>
+        </figure>
+        {% endfor %}
+    </div>
+    {% else %}<p class="dottie-empty">Примеры работ пока не добавлены.</p>{% endif %}
+</section>
+
+<section class="dottie-section" aria-labelledby="profile-reviews">
+    <h2 id="profile-reviews">Отзывы</h2>
+    {% if reviews %}
+    <div class="dottie-grid">
+        {% for review in reviews %}
+        <article class="card dottie-card">
+            <h3>{{ review.name }}</h3>
+            <p class="stars">Оценка {{ review.rating }}/5</p>
+            <p class="dottie-prose">{{ review.body }}</p>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}<p class="dottie-empty">Отзывов пока нет.</p>{% endif %}
+</section>
+{% endblock %}

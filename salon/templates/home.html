@@ -1,0 +1,150 @@
+{% extends "_dottie_page.html" %}
+{% from "dottie-controls.html" import budget_field, booking_label %}
+{% from "parts.html" import service_select %}
+{% from "_dottie_masters.html" import dialog, portrait %}
+{% from "_dottie_editorial.html" import flower_row, master_edition, service_tiles %}
+{% from "_journal_banner.html" import journal_banner %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" data-page-style href="{{ url_for('static', filename='dottie/journal.css') }}">
+{% endblock %}
+
+{% block title %}Dottie — салон красоты{% endblock %}
+
+{% block content %}
+<section class="dottie-cover-v25">
+    <h1 class="dottie-sr">HELLO people — салон красоты Dottie</h1>
+    <img src="{{ url_for('static', filename='dottie/v25/hello-people.webp') }}"
+         alt="" width="1672" height="752" fetchpriority="high">
+</section>
+
+<section class="dottie-section dottie-home-inner finder" id="finder" aria-labelledby="finder-title">
+    <h2 class="dottie-art-heading dottie-art-masters" id="finder-title">
+        <img src="{{ url_for('static', filename='dottie/v25/our-masters.webp') }}" alt="Наши мастера" width="681" height="127">
+    </h2>
+    <form class="dottie-filter" method="get" action="/#finder">
+        <label>Услуга {{ service_select(services, service) }}</label>
+        {{ budget_field(budget) }}
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+        {% if sort == 'price' %}<input type="hidden" name="sort" value="price">{% endif %}
+        <button class="btn dottie-pink-button" type="submit">Найти мастера</button>
+    </form>
+
+    {% if not (service or budget or q or sort == 'price') %}
+        {% set editions = {
+            'hair': (1, 'Hair', 'Стрижки, окрашивание и укладки', false),
+            'nail': (2, 'Nail', 'Маникюр, педикюр и дизайн ногтей', true),
+            'makeup': (3, 'Makeup', 'Макияж и создание образов', false)
+        } %}
+        {% if not masters %}<p class="dottie-empty">Мастеров пока нет</p>{% endif %}
+        {% set page_count = (masters|length + 5) // 6 if masters else 1 %}
+        <div data-dottie-master-pages>
+            <div id="dottie-master-pages">
+                {% for page in range(page_count) %}
+                <div class="dottie-master-mosaic" data-dottie-master-page>
+                    {% for slot in [0, 1, 'hair', 'nail', 2, 3, 4, 5, 'makeup'] %}
+                        {% if slot is string %}
+                            {{ master_edition(*editions[slot]) }}
+                        {% elif page * 6 + slot < masters|length %}
+                            {{ portrait(masters[page * 6 + slot], editorial=true) }}
+                        {% else %}
+                            <a class="dottie-portrait-link dottie-editorial-fallback" href="/masters" aria-label="Открыть каталог мастеров">
+                                <img src="{{ url_for('static', filename='dottie/assets/master-' ~ (slot + 1) ~ '.png') }}"
+                                     alt="" width="332" height="371" loading="lazy">
+                                <span class="dottie-portrait-label">Каталог мастеров <span aria-hidden="true">↗</span></span>
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+            {% if page_count > 1 %}
+            <div class="dottie-master-pager" role="group" aria-label="Перелистывание мастеров" data-master-pager hidden>
+                <button class="btn dottie-pink-button" type="button" aria-label="Предыдущие мастера" aria-controls="dottie-master-pages" data-master-previous>‹</button>
+                <span role="status" data-master-page-status></span>
+                <button class="btn dottie-pink-button" type="button" aria-label="Следующие мастера" aria-controls="dottie-master-pages" data-master-next>›</button>
+            </div>
+            {% endif %}
+        </div>
+    {% elif masters %}
+        <div class="dottie-catalog-portraits">
+            {% for master in masters %}{{ portrait(master, service) }}{% endfor %}
+        </div>
+    {% else %}
+        <p class="dottie-empty">По этим условиям мастеров нет. Измени услугу или бюджет.</p>
+    {% endif %}
+    {% if masters %}{{ dialog() }}{% endif %}
+    <div class="dottie-center-action"><a class="btn dottie-pink-button" href="/masters">Познакомиться со всеми мастерами ↗</a></div>
+</section>
+
+<section class="dottie-section dottie-services-editorial" aria-labelledby="home-services-title">
+    <h2 class="dottie-art-heading dottie-art-services" id="home-services-title">
+        <img src="{{ url_for('static', filename='dottie/v25/our-services.webp') }}" alt="Наши услуги" width="1215" height="124" loading="lazy">
+    </h2>
+    <div class="dottie-service-tiles">
+        {% for name, line, asset, width, height, categories in service_tiles %}
+        {% set items = services | selectattr('category', 'in', categories) | list %}
+        <article class="dottie-service-tile">
+            <span class="dottie-edition-number">0{{ loop.index }} / DOTTIE</span>
+            <h3 lang="en">{{ name }}
+                <img src="{{ url_for('static', filename='dottie/v25/services-lettering.webp') }}" alt="services" width="271" height="66" loading="lazy">
+            </h3>
+            <p lang="en">{{ line }}</p>
+            <a href="/services{% if items %}#service-group-{{ items[0].id }}{% endif %}" aria-label="{{ name }} — открыть услуги">
+                <img src="{{ url_for('static', filename='dottie/v25/' ~ asset) }}" alt="" width="{{ width }}" height="{{ height }}" loading="lazy">
+                <span aria-hidden="true">→</span>
+            </a>
+        </article>
+        {% endfor %}
+    </div>
+    <div class="dottie-service-star" aria-hidden="true"></div>
+    <div class="dottie-center-action"><a class="btn dottie-pink-button" href="/services">Все услуги →</a></div>
+</section>
+
+<section class="dottie-section dottie-home-inner" aria-labelledby="home-promos">
+    <h2 class="dottie-truck-heading" id="home-promos" lang="en">
+        <span class="dottie-truck-heading-type">DOTTIE</span>
+        <img class="dottie-truck-heading-script" src="{{ url_for('static', filename='dottie/on-wheels.svg') }}"
+             width="610" height="136" alt="on wheels">
+    </h2>
+    {% set trucks = [(504, 181, '/promotions', 'Акции салона'), (620, 214, '/services', 'Услуги Dottie'),
+                     (482, 213, '/masters', 'Мастера Dottie'), (570, 181, '/book', booking_label())] %}
+    <div class="dottie-trucks" data-dottie-trucks>
+        {% for width, height, fallback_url, fallback_title in trucks %}
+        {% set promo = promos[loop.index0] if loop.index0 < promos|length else none %}
+        {% if promo or fallback_url != '/book' or not g.user or g.user.role != 'master' %}
+        <div class="dottie-truck-lane{% if loop.index is even %} dottie-truck-lane-left{% endif %}">
+            <a class="dottie-truck dottie-truck-{{ loop.index }}"
+               href="{{ '/promotions#promo-' ~ promo.id if promo else fallback_url }}">
+                <img src="{{ url_for('static', filename='dottie/v25/offer-truck-' ~ loop.index ~ '.webp') }}"
+                     alt="" width="{{ width }}" height="{{ height }}" loading="lazy">
+                <span class="dottie-truck-copy">
+                    {% if promo %}
+                        {% set standard_title = promo.service ~ ' со скидкой ' ~ promo.discount ~ '%' %}
+                        <span>{{ promo.service if promo.title == standard_title else promo.title }}</span>
+                        <strong>−{{ promo.discount }}%</strong>
+                    {% else %}
+                        <span>{{ fallback_title }}</span>
+                    {% endif %}
+                </span>
+            </a>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+    <div class="dottie-center-action"><a class="btn dottie-pink-button" href="/promotions">Все акции ↗</a></div>
+</section>
+
+{{ journal_banner(issues) }}
+{% include "_journal_reader.html" %}
+
+{% if not g.user or g.user.role != 'master' %}
+<section class="dottie-book-ribbon" id="home-flowers" aria-label="Запись в салон">
+    {{ flower_row() }}
+    <a class="btn dottie-pink-button" href="/book">{{ booking_label() }} ↗</a>
+    {{ flower_row(mirror=true) }}
+</section>
+{% endif %}
+
+{% endblock %}
